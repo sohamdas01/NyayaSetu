@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "section_id": "BNS-103",
+      "law": "BNS",
+      "number": "103",
+      "title": "Punishment for murder",
+      "in_force": true
+    },
+    {
+      "section_id": "IPC-302",
+      "law": "IPC",
+      "number": "302",
+      "title": "Punishment for murder",
+      "in_force": false
+    },
+    {
+      "section_id": "BNS-101",
+      "law": "BNS",
+      "number": "101",
+      "title": "Murder",
+      "in_force": true
+    },
+    {
+      "section_id": "IPC-300",
+      "law": "IPC",
+      "number": "300",
+      "title": "Murder",
+      "in_force": false
+    }
+  ]
+}

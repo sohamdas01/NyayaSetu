@@ -1,0 +1,37 @@
+{
+  "case_id": "SC-2024-1532",
+  "source_id": "example-0001",
+  "title": "State of X v. Y",
+  "date": "2024-03-14",
+  "year": 2024,
+  "bench": [
+    "Justice A",
+    "Justice B"
+  ],
+  "outcome": "Appeal dismissed",
+  "sections": [
+    "IPC-302",
+    "IPC-34",
+    "BNS-103(1)",
+    "BNS-3(5)"
+  ],
+  "paragraphs": [
+    {
+      "no": 1,
+      "text": "This appeal arises from the judgment of the High Court affirming the conviction of the appellant under Section 302 read with Section 34 of the Indian Penal Code."
+    },
+    {
+      "no": 2,
+      "text": "The prosecution case is that on the evening of the incident the appellant and the co-accused attacked the deceased with a knife over a boundary dispute between the two families."
+    },
+    {
+      "no": 3,
+      "text": "The deceased was taken to hospital, where his statement was recorded by the Executive Magistrate. He died the next morning."
+    },
+    {
+      "no": 4,
+      "text": "Having considered the evidence of the eyewitnesses and the dying declaration, we find no reason to interfere with the concurrent findings. The appeal is dismissed."
+    }
+  ],
+  "source_url": null
+}

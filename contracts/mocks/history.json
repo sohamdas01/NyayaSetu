@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "query_id": "q_8f3a21",
+      "query": "Accused attacked the victim with a knife after a land dispute; victim died in hospital.",
+      "route": "research",
+      "created_at": "2026-12-12T10:42:00Z"
+    },
+    {
+      "query_id": "q_51c0d9",
+      "query": "What is IPC 420?",
+      "route": "lookup",
+      "created_at": "2026-12-12T10:40:12Z"
+    }
+  ]
+}

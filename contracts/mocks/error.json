@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "FILE_TOO_LARGE",
+    "message": "Files must be 10 MB or smaller."
+  }
+}

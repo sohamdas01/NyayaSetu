@@ -1,0 +1,32 @@
+{
+  "filters": {
+    "section": null,
+    "year_from": 2023,
+    "year_to": 2025,
+    "outcome": null
+  },
+  "group_by": "outcome",
+  "rows": [
+    {
+      "label": "Appeal dismissed",
+      "count": 980
+    },
+    {
+      "label": "Appeal allowed",
+      "count": 720
+    },
+    {
+      "label": "Disposed of",
+      "count": 410
+    },
+    {
+      "label": "Partly allowed",
+      "count": 250
+    },
+    {
+      "label": "Unknown",
+      "count": 173
+    }
+  ],
+  "total": 2533
+}

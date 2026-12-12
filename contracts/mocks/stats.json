@@ -1,0 +1,24 @@
+{
+  "filters": {
+    "section": "IPC-302",
+    "year_from": 2023,
+    "year_to": 2025,
+    "outcome": null
+  },
+  "group_by": "year",
+  "rows": [
+    {
+      "label": "2023",
+      "count": 41
+    },
+    {
+      "label": "2024",
+      "count": 57
+    },
+    {
+      "label": "2025",
+      "count": 38
+    }
+  ],
+  "total": 136
+}

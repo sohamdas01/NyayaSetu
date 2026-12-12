@@ -1,0 +1,52 @@
+{
+  "filters": {
+    "section": null,
+    "year_from": 2023,
+    "year_to": 2025,
+    "outcome": null
+  },
+  "group_by": "section",
+  "rows": [
+    {
+      "label": "IPC-302",
+      "count": 136
+    },
+    {
+      "label": "IPC-34",
+      "count": 121
+    },
+    {
+      "label": "IPC-307",
+      "count": 64
+    },
+    {
+      "label": "IPC-420",
+      "count": 58
+    },
+    {
+      "label": "IPC-376",
+      "count": 51
+    },
+    {
+      "label": "IPC-304",
+      "count": 44
+    },
+    {
+      "label": "IPC-498A",
+      "count": 39
+    },
+    {
+      "label": "IPC-120B",
+      "count": 37
+    },
+    {
+      "label": "IPC-149",
+      "count": 33
+    },
+    {
+      "label": "IPC-506",
+      "count": 30
+    }
+  ],
+  "total": 2533
+}

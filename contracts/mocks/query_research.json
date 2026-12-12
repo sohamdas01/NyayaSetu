@@ -1,0 +1,174 @@
+{
+  "query_id": "q_8f3a21",
+  "route": "research",
+  "answer": "These facts most likely attract murder under BNS 103(1), formerly IPC 302 [S1]. Where several accused act together, common intention under BNS 3(5), formerly IPC 34, may also apply [S2]. In a similar land-dispute stabbing, the Supreme Court upheld the murder conviction [C1]. In another, the conviction was reduced to culpable homicide because there was no intention to kill [C2].",
+  "citations": [
+    {
+      "ref": "S1",
+      "type": "section",
+      "id": "BNS-103(1)",
+      "title": "Punishment for murder",
+      "verified": true
+    },
+    {
+      "ref": "S2",
+      "type": "section",
+      "id": "BNS-3(5)",
+      "title": "Acts done by several persons in furtherance of common intention",
+      "verified": true
+    },
+    {
+      "ref": "C1",
+      "type": "case",
+      "id": "SC-2024-1532",
+      "title": "State of X v. Y",
+      "verified": true
+    },
+    {
+      "ref": "C2",
+      "type": "case",
+      "id": "SC-2023-0871",
+      "title": "A v. State of Z",
+      "verified": true
+    }
+  ],
+  "similar_cases": [
+    {
+      "case_id": "SC-2024-1532",
+      "title": "State of X v. Y",
+      "year": 2024,
+      "date": "2024-03-14",
+      "outcome": "Appeal dismissed",
+      "score": 0.83,
+      "snippet": "The appellant inflicted a knife injury on the deceased over a boundary dispute between the two families. The deceased succumbed to his injuries in hospital...",
+      "sections": [
+        "IPC-302",
+        "IPC-34",
+        "BNS-103(1)",
+        "BNS-3(5)"
+      ]
+    },
+    {
+      "case_id": "SC-2023-0871",
+      "title": "A v. State of Z",
+      "year": 2023,
+      "date": "2023-08-02",
+      "outcome": "Partly allowed",
+      "score": 0.79,
+      "snippet": "A sudden quarrel over the use of agricultural land led to a single blow on the head. The question is whether the act falls under Section 302 or Section 304 Part I...",
+      "sections": [
+        "IPC-302",
+        "IPC-304",
+        "BNS-103(1)",
+        "BNS-105"
+      ]
+    },
+    {
+      "case_id": "SC-2025-0214",
+      "title": "B v. State of W",
+      "year": 2025,
+      "date": "2025-01-21",
+      "outcome": "Appeal dismissed",
+      "score": 0.74,
+      "snippet": "The prosecution case rests on the testimony of two eyewitnesses who saw the accused strike the deceased with a sharp weapon near the disputed plot...",
+      "sections": [
+        "IPC-302",
+        "IPC-324",
+        "BNS-103(1)",
+        "BNS-118(1)"
+      ]
+    },
+    {
+      "case_id": "SC-2024-0099",
+      "title": "State of V v. C",
+      "year": 2024,
+      "date": "2024-01-30",
+      "outcome": "Appeal allowed",
+      "score": 0.71,
+      "snippet": "The High Court acquitted the respondents, holding the dying declaration unreliable. We find that the dying declaration was recorded by a Magistrate...",
+      "sections": [
+        "IPC-302",
+        "IEA-32",
+        "BNS-103(1)",
+        "BSA-26"
+      ]
+    },
+    {
+      "case_id": "SC-2023-1410",
+      "title": "D v. State of U",
+      "year": 2023,
+      "date": "2023-11-17",
+      "outcome": "Disposed of",
+      "score": 0.68,
+      "snippet": "The land dispute between the parties had been pending before the civil court for several years when the incident occurred...",
+      "sections": [
+        "IPC-307",
+        "IPC-34",
+        "BNS-109",
+        "BNS-3(5)"
+      ]
+    }
+  ],
+  "possible_sections": [
+    {
+      "ipc": "IPC-302",
+      "bns": "BNS-103(1)",
+      "title": "Punishment for murder",
+      "score": 0.91,
+      "above_threshold": true,
+      "note": null
+    },
+    {
+      "ipc": "IPC-34",
+      "bns": "BNS-3(5)",
+      "title": "Acts done by several persons in furtherance of common intention",
+      "score": 0.58,
+      "above_threshold": true,
+      "note": null
+    },
+    {
+      "ipc": "IPC-307",
+      "bns": "BNS-109",
+      "title": "Attempt to murder",
+      "score": 0.33,
+      "above_threshold": false,
+      "note": null
+    },
+    {
+      "ipc": "IPC-304",
+      "bns": "BNS-105",
+      "title": "Punishment for culpable homicide not amounting to murder",
+      "score": 0.29,
+      "above_threshold": false,
+      "note": null
+    },
+    {
+      "ipc": "IPC-201",
+      "bns": "BNS-238",
+      "title": "Causing disappearance of evidence of offence",
+      "score": 0.12,
+      "above_threshold": false,
+      "note": null
+    }
+  ],
+  "related_sections": [
+    {
+      "section_id": "BNS-103",
+      "title": "Punishment for murder",
+      "score": 0.78
+    },
+    {
+      "section_id": "BNS-101",
+      "title": "Murder",
+      "score": 0.74
+    },
+    {
+      "section_id": "IPC-300",
+      "title": "Murder",
+      "score": 0.71
+    }
+  ],
+  "warnings": [],
+  "data_as_of": "2025-12-31",
+  "latency_ms": 4200
+}

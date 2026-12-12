@@ -1,0 +1,31 @@
+{
+  "query_id": "q_51c0d9",
+  "route": "lookup",
+  "answer": "IPC 420 (Cheating and dishonestly inducing delivery of property) has been replaced by BNS 318(4) [S1].",
+  "citations": [
+    {
+      "ref": "S1",
+      "type": "section",
+      "id": "BNS-318(4)",
+      "title": "Cheating",
+      "verified": true
+    }
+  ],
+  "similar_cases": [],
+  "possible_sections": [],
+  "related_sections": [
+    {
+      "section_id": "IPC-420",
+      "title": "Cheating and dishonestly inducing delivery of property",
+      "score": 1.0
+    },
+    {
+      "section_id": "BNS-318",
+      "title": "Cheating",
+      "score": 1.0
+    }
+  ],
+  "warnings": [],
+  "data_as_of": "2025-12-31",
+  "latency_ms": 120
+}
