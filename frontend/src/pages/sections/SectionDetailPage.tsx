@@ -2,80 +2,74 @@ import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, ArrowRight, Search } from 'lucide-react';
-import { ApiError, getSection } from '@/api/client';
+import { getSection } from '@/api/client';
 import {
   Badge,
   Button,
   Card,
   CardSkeleton,
-  Disclaimer,
   EmptyState,
-  ErrorBanner,
   PageHeader,
+  RequestState,
 } from '@/components';
+import { formatSectionId, isRepealedStatus } from '@/lib/sections';
+import type { SectionDetail } from '@/types/api';
 
 export const SectionDetailPage: React.FC = () => {
   const { id = '' } = useParams();
-  const navigate = useNavigate();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['section', id],
     queryFn: () => getSection(id),
     enabled: Boolean(id),
-    retry: false,
   });
-
-  if (isLoading) {
-    return (
-      <div className="max-w-5xl mx-auto space-y-6">
-        <PageHeader
-          title="Loading section…"
-          backTo={{ label: 'All Sections', path: '/sections' }}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CardSkeleton />
-          <CardSkeleton />
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    const isNotFound = error instanceof ApiError && error.code === 'NOT_FOUND';
-    return (
-      <div className="max-w-4xl mx-auto space-y-6">
-        <PageHeader
-          title="Section Details"
-          backTo={{ label: 'All Sections', path: '/sections' }}
-        />
-        {isNotFound ? (
-          <EmptyState
-            title={`Section "${id}" not found`}
-            description="This provision could not be found in the statutory index. Verify the code format (e.g. IPC-302, BNS-103(1), Constitution-21)."
-            action={
-              <Link to="/sections">
-                <Button variant="primary">Browse all sections</Button>
-              </Link>
-            }
-          />
-        ) : (
-          <ErrorBanner error={error} onRetry={() => refetch()} />
-        )}
-      </div>
-    );
-  }
-
-  if (!data) return null;
-
-  const isRepealed = data.status === 'repealed';
-  const eqIds = data.equivalents.map((e) => e.section_id);
-  const combinedQuery =
-    eqIds.length > 0 ? `${data.section_id} and ${eqIds.join(' and ')}` : data.section_id;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
+      <RequestState
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => refetch()}
+        loading={
+          <>
+            <PageHeader title="Loading section…" backTo={{ label: 'All Sections', path: '/sections' }} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
+          </>
+        }
+        notFound={
+          <>
+            <PageHeader title="Section Details" backTo={{ label: 'All Sections', path: '/sections' }} />
+            <EmptyState
+              title={`Section "${formatSectionId(id)}" not found`}
+              description="This provision is not in the statutory index. Check the format, e.g. IPC 302, BNS 103(1) or Article 21."
+              action={
+                <Link to="/sections">
+                  <Button variant="primary">Browse all sections</Button>
+                </Link>
+              }
+            />
+          </>
+        }
+      >
+        {() => (data ? <SectionBody data={data} /> : null)}
+      </RequestState>
+    </div>
+  );
+};
+
+const SectionBody: React.FC<{ data: SectionDetail }> = ({ data }) => {
+  const navigate = useNavigate();
+  const isRepealed = isRepealedStatus(data.status);
+  const allIds = [data.section_id, ...data.equivalents.map((e) => e.section_id)];
+  const combinedQuery = `Find judgments citing ${allIds.map(formatSectionId).join(' or ')}`;
+
+  return (
+    <>
       <PageHeader
-        title={`${data.law} Section ${data.number}`}
+        title={formatSectionId(data.section_id)}
         subtitle={data.title}
         backTo={{ label: 'Back to Converter', path: '/sections' }}
         actions={
@@ -98,7 +92,7 @@ export const SectionDetailPage: React.FC = () => {
                 Requested Provision
               </span>
               <h2 className="text-lg font-bold font-mono text-brand-900 dark:text-brand-200 mt-0.5">
-                {data.section_id}
+                {formatSectionId(data.section_id)}
               </h2>
             </div>
             <Badge variant={isRepealed ? 'warning' : 'success'}>
@@ -142,7 +136,7 @@ export const SectionDetailPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-bold text-base text-brand-900 dark:text-brass-200">
-                      {eq.section_id}
+                      {formatSectionId(eq.section_id)}
                     </span>
                     <Badge variant={isRepealed ? 'success' : 'warning'}>
                       {isRepealed ? 'In force' : 'Repealed'}
@@ -157,7 +151,7 @@ export const SectionDetailPage: React.FC = () => {
                       to={`/sections/${encodeURIComponent(eq.section_id)}`}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-900 dark:hover:text-brand-200"
                     >
-                      <span>Open full text for {eq.section_id}</span>
+                      <span>Open full text for {formatSectionId(eq.section_id)}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -168,7 +162,6 @@ export const SectionDetailPage: React.FC = () => {
         </Card>
       </div>
 
-      <Disclaimer />
-    </div>
+    </>
   );
 };

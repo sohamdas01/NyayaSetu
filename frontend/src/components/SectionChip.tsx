@@ -1,5 +1,7 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, HelpCircle } from 'lucide-react';
+import { formatSectionId } from '@/lib/sections';
 
 export interface SectionChipProps {
   ipc: string;
@@ -10,10 +12,6 @@ export interface SectionChipProps {
   className?: string;
 }
 
-function formatCode(code: string): string {
-  return code.replace('-', ' ');
-}
-
 export const SectionChip: React.FC<SectionChipProps> = ({
   ipc,
   bns,
@@ -22,9 +20,10 @@ export const SectionChip: React.FC<SectionChipProps> = ({
   onClick,
   className = '',
 }) => {
+  const { t } = useTranslation();
   const label = bns
-    ? `${formatCode(ipc)} to ${formatCode(bns)}${title ? ` — ${title}` : ''}`
-    : `${formatCode(ipc)} — May be another Act's section`;
+    ? `${formatSectionId(ipc)} ${t('results.sectionChip.to')} ${formatSectionId(bns)}${title ? ` — ${title}` : ''}`
+    : `${formatSectionId(ipc)} — ${t('results.sectionChip.otherAct')}`;
 
   const baseClasses = `inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors text-left ${
     muted
@@ -34,18 +33,18 @@ export const SectionChip: React.FC<SectionChipProps> = ({
 
   const content = (
     <>
-      <span className="font-mono font-semibold">{formatCode(ipc)}</span>
+      <span className="font-mono font-semibold">{formatSectionId(ipc)}</span>
       {bns ? (
         <>
           <ArrowRight className="h-3 w-3 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
           <span className="font-mono font-semibold text-brass-700 dark:text-brass-300">
-            {formatCode(bns)}
+            {formatSectionId(bns)}
           </span>
         </>
       ) : (
         <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-normal">
           <HelpCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span>May be another Act&apos;s section</span>
+          <span>{t('results.sectionChip.otherAct')}</span>
         </span>
       )}
     </>

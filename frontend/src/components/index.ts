@@ -9,5 +9,6 @@ export { Layout } from './Layout';
 export { OutcomeBadge } from './OutcomeBadge';
 export { PageHeader } from './PageHeader';
 export { ProtectedRoute } from './ProtectedRoute';
+export { RequestState } from './RequestState';
 export { SectionChip } from './SectionChip';
 export { CardSkeleton, Skeleton } from './Skeleton';

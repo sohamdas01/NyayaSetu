@@ -19,7 +19,7 @@ export const ComponentsShowcasePage: React.FC = () => {
     <div className="max-w-4xl mx-auto space-y-6">
       <PageHeader
         title="NyayaSetu Design System"
-        subtitle="Shared UI primitives used across Frontend A and Frontend B."
+        subtitle="Shared UI primitives used across the app."
         backTo={{ label: 'Home', path: '/' }}
       />
 

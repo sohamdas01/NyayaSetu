@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 
 export interface DisclaimerProps {
@@ -12,6 +13,7 @@ export const Disclaimer: React.FC<DisclaimerProps> = ({
   compact = false,
   className = '',
 }) => {
+  const { t } = useTranslation();
   return (
     <div
       className={`rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 ${
@@ -20,11 +22,11 @@ export const Disclaimer: React.FC<DisclaimerProps> = ({
     >
       <div className="flex items-center gap-2">
         <Info className="h-4 w-4 text-brand-700 dark:text-brand-400 shrink-0" aria-hidden="true" />
-        <span>Research aid, not legal advice. Verify with the official text.</span>
+        <span>{t('disclaimer.text')}</span>
       </div>
       {dataAsOf && (
         <span className="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
-          Judgments indexed up to {dataAsOf}
+          {t('disclaimer.dataAsOf', { date: dataAsOf })}
         </span>
       )}
     </div>

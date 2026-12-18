@@ -2,18 +2,20 @@ import React from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, ExternalLink, Users } from 'lucide-react';
-import { ApiError, getCase } from '@/api/client';
+import { getCase } from '@/api/client';
 import {
   Badge,
   Button,
   Card,
   CardSkeleton,
-  Disclaimer,
   EmptyState,
-  ErrorBanner,
   OutcomeBadge,
   PageHeader,
+  RequestState,
 } from '@/components';
+import { formatDate } from '@/lib/format';
+import { formatSectionId } from '@/lib/sections';
+import type { CaseDetail } from '@/types/api';
 
 interface CaseLocationState {
   highlightText?: string;
@@ -29,45 +31,52 @@ export const CaseDetailPage: React.FC = () => {
     queryKey: ['case', id],
     queryFn: () => getCase(id),
     enabled: Boolean(id),
-    retry: false,
   });
 
-  if (isLoading) {
-    return (
-      <div className="max-w-4xl mx-auto space-y-6">
-        <PageHeader title="Loading judgment…" backTo={{ label: 'Back to Search', path: '/search' }} />
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-    );
-  }
-
-  if (error) {
-    const isNotFound = error instanceof ApiError && error.code === 'NOT_FOUND';
-    return (
-      <div className="max-w-4xl mx-auto space-y-6">
-        <PageHeader title="Judgment Detail" backTo={{ label: 'Back to Search', path: '/search' }} />
-        {isNotFound ? (
-          <EmptyState
-            title={`Judgment "${id}" not found`}
-            description="This case ID is not available in the indexed Supreme Court corpus."
-            action={
-              <Link to="/search">
-                <Button variant="primary">Back to Research</Button>
-              </Link>
-            }
-          />
-        ) : (
-          <ErrorBanner error={error} onRetry={() => refetch()} />
-        )}
-      </div>
-    );
-  }
-
-  if (!data) return null;
+  const notFound = (
+    <EmptyState
+      title={`Judgment "${id}" not found`}
+      description="This case ID is not in the indexed Supreme Court judgments."
+      action={
+        <Link to="/search">
+          <Button variant="primary">Back to Research</Button>
+        </Link>
+      }
+    />
+  );
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      <RequestState
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => refetch()}
+        notFound={
+          <>
+            <PageHeader title="Judgment Detail" backTo={{ label: 'Back to Search', path: '/search' }} />
+            {notFound}
+          </>
+        }
+        loading={
+          <>
+            <PageHeader title="Loading judgment…" backTo={{ label: 'Back to Search', path: '/search' }} />
+            <CardSkeleton />
+            <CardSkeleton />
+          </>
+        }
+      >
+        {() => (data ? <CaseBody data={data} highlightFragment={highlightFragment} /> : null)}
+      </RequestState>
+    </div>
+  );
+};
+
+const CaseBody: React.FC<{ data: CaseDetail; highlightFragment: string }> = ({
+  data,
+  highlightFragment,
+}) => {
+  return (
+    <>
       <PageHeader
         title={data.title}
         subtitle={`Supreme Court of India · ${data.case_id}`}
@@ -89,7 +98,7 @@ export const CaseDetailPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
-              <span>{data.date}</span>
+              <time dateTime={data.date}>{formatDate(data.date)}</time>
             </span>
             {data.bench.length > 0 && (
               <span className="inline-flex items-center gap-1.5">
@@ -113,7 +122,7 @@ export const CaseDetailPage: React.FC = () => {
                 className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-full"
               >
                 <Badge variant="brand" className="font-mono hover:bg-brand-100 dark:hover:bg-brand-800">
-                  {sec}
+                  {formatSectionId(sec)}
                 </Badge>
               </Link>
             ))}
@@ -174,7 +183,6 @@ export const CaseDetailPage: React.FC = () => {
         )}
       </Card>
 
-      <Disclaimer />
-    </div>
+    </>
   );
 };

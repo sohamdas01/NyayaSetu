@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { Layout, ProtectedRoute } from '@/components';
 import { AboutPage } from '@/pages/about/AboutPage';
 import { AuthPage } from '@/pages/auth/AuthPage';
@@ -8,6 +8,7 @@ import { CaseDetailPage } from '@/pages/cases/CaseDetailPage';
 import { ComponentsShowcasePage } from '@/pages/dev/ComponentsShowcasePage';
 import { HistoryPage } from '@/pages/history/HistoryPage';
 import { HomePage } from '@/pages/home/HomePage';
+import { NotFoundPage } from '@/pages/notfound/NotFoundPage';
 import { ResultsPage } from '@/pages/results/ResultsPage';
 import { SearchPage } from '@/pages/search/SearchPage';
 import { SectionDetailPage } from '@/pages/sections/SectionDetailPage';
@@ -37,7 +38,7 @@ export const App: React.FC = () => {
           <Route path="/history" element={<HistoryPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

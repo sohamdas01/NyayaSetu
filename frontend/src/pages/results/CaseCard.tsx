@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
+import { formatSectionId } from '@/lib/sections';
 import type { SimilarCase } from '@/types/api';
 import { Badge, Card, OutcomeBadge } from '@/components';
 
@@ -9,6 +11,7 @@ interface CaseCardProps {
 }
 
 export const CaseCard: React.FC<CaseCardProps> = ({ item }) => {
+  const { t } = useTranslation();
   const matchPct = Math.round(Math.max(0, Math.min(1, item.score)) * 100);
 
   return (
@@ -33,7 +36,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({ item }) => {
         <div className="flex flex-col items-end gap-1 shrink-0">
           <OutcomeBadge outcome={item.outcome} />
           <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-            {matchPct}% match
+            {t('results.match', { pct: matchPct })}
           </span>
         </div>
       </div>
@@ -54,7 +57,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({ item }) => {
                 variant="neutral"
                 className="font-mono hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
               >
-                {sec}
+                {formatSectionId(sec)}
               </Badge>
             </Link>
           ))}

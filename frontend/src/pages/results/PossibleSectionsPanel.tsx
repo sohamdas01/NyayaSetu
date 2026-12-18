@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { PossibleSection } from '@/types/api';
 import { Card, ConfidenceBar, SectionChip } from '@/components';
 
@@ -8,6 +9,7 @@ interface PossibleSectionsPanelProps {
 }
 
 export const PossibleSectionsPanel: React.FC<PossibleSectionsPanelProps> = ({ sections }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const primary = sections.filter((s) => s.above_threshold);
@@ -46,16 +48,16 @@ export const PossibleSectionsPanel: React.FC<PossibleSectionsPanelProps> = ({ se
     <Card padding="md" className="space-y-4 print-break-avoid">
       <div>
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-          Possible Statutory Violations
+          {t('results.sectionsPanel.title')}
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Predicted IPC provisions paired with their BNS equivalents.
+          {t('results.sectionsPanel.subtitle')}
         </p>
       </div>
 
       {sections.length === 0 ? (
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          No statutory provisions predicted for this query.
+          {t('results.sectionsPanel.empty')}
         </p>
       ) : (
         <div className="space-y-4">
@@ -66,7 +68,7 @@ export const PossibleSectionsPanel: React.FC<PossibleSectionsPanelProps> = ({ se
           {secondary.length > 0 && (
             <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Also consider
+                {t('results.sectionsPanel.alsoConsider')}
               </h3>
               {secondary.map((s) => renderItem(s, true))}
             </div>

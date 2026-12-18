@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart3,
   BookOpen,
@@ -21,18 +22,18 @@ import {
 import { getHealth, USE_MOCKS } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Badge } from './Badge';
 import { Disclaimer } from './Disclaimer';
 
 const navItems = [
-  { to: '/search', label: 'Research', icon: Search },
-  { to: '/sections', label: 'IPC ↔ BNS', icon: BookOpen },
-  { to: '/stats', label: 'Statistics', icon: BarChart3 },
-  { to: '/history', label: 'History', icon: History },
-  { to: '/about', label: 'Accuracy', icon: Info },
-];
+  { to: '/search', labelKey: 'layout.nav.research', icon: Search },
+  { to: '/sections', labelKey: 'layout.nav.sections', icon: BookOpen },
+  { to: '/stats', labelKey: 'layout.nav.stats', icon: BarChart3 },
+  { to: '/history', labelKey: 'layout.nav.history', icon: History },
+  { to: '/about', labelKey: 'layout.nav.about', icon: Info },
+] as const;
 
 export const Layout: React.FC = () => {
+  const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
@@ -88,14 +89,17 @@ export const Layout: React.FC = () => {
               <span>NyayaSetu</span>
             </Link>
             {USE_MOCKS && (
-              <Badge variant="brass" className="hidden sm:inline-flex">
-                Mock Mode
-              </Badge>
+              <span
+                title={t('layout.mockBadgeTitle')}
+                className="inline-flex items-center px-1.5 py-0.5 rounded border border-brass-400/60 bg-brass-500/20 text-brass-100 text-[10px] font-bold tracking-wider"
+              >
+                {t('layout.mockBadge')}
+              </span>
             )}
           </div>
 
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
-            {navItems.map(({ to, label, icon: Icon }) => (
+          <nav aria-label={t('layout.nav.label')} className="hidden lg:flex items-center gap-1">
+            {navItems.map(({ to, labelKey, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -108,7 +112,7 @@ export const Layout: React.FC = () => {
                 }
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{label}</span>
+                <span>{t(labelKey)}</span>
               </NavLink>
             ))}
           </nav>
@@ -118,8 +122,8 @@ export const Layout: React.FC = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-label={isDark ? t('layout.themeToLight') : t('layout.themeToDark')}
+              title={isDark ? t('layout.themeToLight') : t('layout.themeToDark')}
               className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500"
             >
               {isDark ? (
@@ -150,7 +154,7 @@ export const Layout: React.FC = () => {
                       <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
                         <p className="text-xs font-bold truncate">{user.name}</p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {user.role} · {user.email}
+                          {user.email}
                         </p>
                       </div>
                       <Link
@@ -159,7 +163,7 @@ export const Layout: React.FC = () => {
                         className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 mt-1"
                       >
                         <User className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
-                        <span>Workspace Profile</span>
+                        <span>{t('layout.profile')}</span>
                       </Link>
                       <Link
                         to="/history"
@@ -167,19 +171,19 @@ export const Layout: React.FC = () => {
                         className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
                         <History className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
-                        <span>Query History</span>
+                        <span>{t('layout.history')}</span>
                       </Link>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           setUserMenuOpen(false);
-                          signOut();
+                          await signOut();
                           navigate('/');
                         }}
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                       >
                         <LogOut className="h-3.5 w-3.5" />
-                        <span>Sign Out</span>
+                        <span>{t('layout.signOut')}</span>
                       </button>
                     </div>
                   )}
@@ -191,14 +195,14 @@ export const Layout: React.FC = () => {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/10 transition-colors"
                   >
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Sign In</span>
+                    <span>{t('layout.signIn')}</span>
                   </Link>
                   <Link
                     to="/signup"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brass-500 hover:bg-brass-400 text-brand-950 transition-colors shadow-sm"
                   >
                     <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Sign Up</span>
+                    <span>{t('layout.signUp')}</span>
                   </Link>
                 </>
               )}
@@ -208,7 +212,7 @@ export const Layout: React.FC = () => {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileOpen ? t('layout.closeMenu') : t('layout.openMenu')}
               className="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-brand-800 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -218,10 +222,10 @@ export const Layout: React.FC = () => {
 
         {mobileOpen && (
           <nav
-            aria-label="Mobile navigation"
+            aria-label={t('layout.nav.mobileLabel')}
             className="lg:hidden border-t border-brand-800 dark:border-slate-800 bg-brand-900 dark:bg-slate-950 px-4 py-3 space-y-1"
           >
-            {navItems.map(({ to, label, icon: Icon }) => (
+            {navItems.map(({ to, labelKey, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -235,7 +239,7 @@ export const Layout: React.FC = () => {
                 }
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{label}</span>
+                <span>{t(labelKey)}</span>
               </NavLink>
             ))}
 
@@ -248,19 +252,19 @@ export const Layout: React.FC = () => {
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-100 hover:bg-white/10"
                   >
                     <User className="h-4 w-4 text-brass-400" aria-hidden="true" />
-                    <span>{user.name} ({user.role})</span>
+                    <span>{user.name}</span>
                   </Link>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setMobileOpen(false);
-                      signOut();
+                      await signOut();
                       navigate('/');
                     }}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-300 hover:bg-rose-950/50 text-left"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
-                    <span>Sign Out</span>
+                    <span>{t('layout.signOut')}</span>
                   </button>
                 </>
               ) : (
@@ -271,7 +275,7 @@ export const Layout: React.FC = () => {
                     className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white/10 text-white"
                   >
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Sign In</span>
+                    <span>{t('layout.signIn')}</span>
                   </Link>
                   <Link
                     to="/signup"
@@ -279,7 +283,7 @@ export const Layout: React.FC = () => {
                     className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-brass-500 text-brand-950"
                   >
                     <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Sign Up</span>
+                    <span>{t('layout.signUp')}</span>
                   </Link>
                 </div>
               )}
@@ -292,25 +296,28 @@ export const Layout: React.FC = () => {
         <Outlet />
       </main>
 
-      <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto transition-colors">
+      {/* The footer disclaimer is the one disclaimer on every page, and it prints. */}
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-3">
           <Disclaimer dataAsOf={health?.data_as_of} compact />
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>
-              NyayaSetu · Supreme Court precedent search &amp; IPC↔BNS statutory bridge
-            </span>
+          <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>{t('layout.footerTagline')}</span>
             <div className="flex items-center gap-4">
               {health && (
                 <span>
-                  {health.judgments_indexed.toLocaleString()} judgments indexed
+                  {t('layout.judgmentsIndexed', {
+                    total: health.judgments_indexed.toLocaleString('en-IN'),
+                  })}
                 </span>
               )}
-              <Link
-                to="/dev/components"
-                className="hover:text-slate-800 dark:hover:text-slate-200 underline"
-              >
-                UI Kit
-              </Link>
+              {import.meta.env.DEV && (
+                <Link
+                  to="/dev/components"
+                  className="hover:text-slate-800 dark:hover:text-slate-200 underline"
+                >
+                  {t('layout.uiKit')}
+                </Link>
+              )}
             </div>
           </div>
         </div>
