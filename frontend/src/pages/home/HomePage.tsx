@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -12,50 +13,27 @@ import {
   Mic,
   Scale,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { Badge, Button, Card, Disclaimer } from '@/components';
+import { Badge, Button, Card } from '@/components';
+import { formatSectionId } from '@/lib/sections';
 
-const QUICK_SECTIONS = [
-  { id: 'IPC-302', label: 'IPC 302 ↔ BNS 103(1)' },
-  { id: 'IPC-420', label: 'IPC 420 ↔ BNS 318(4)' },
-  { id: 'CrPC-41', label: 'CrPC 41 ↔ BNSS 35' },
-  { id: 'Constitution-21', label: 'Article 21' },
+const QUICK_SECTIONS: Array<{ id: string; to?: string }> = [
+  { id: 'IPC-302', to: 'BNS-103(1)' },
+  { id: 'IPC-420', to: 'BNS-318(4)' },
+  { id: 'CrPC-41', to: 'BNSS-35' },
+  { id: 'Constitution-21' },
 ];
 
 const LIVE_BRIDGE_PRESETS = [
-  {
-    id: 'IPC-302',
-    oldCode: 'IPC 302',
-    newCode: 'BNS 103(1)',
-    title: 'Punishment for murder',
-    note: 'Same offence; renumbered under Bharatiya Nyaya Sanhita, 2023',
-  },
-  {
-    id: 'IPC-420',
-    oldCode: 'IPC 420',
-    newCode: 'BNS 318(4)',
-    title: 'Cheating & dishonestly inducing delivery of property',
-    note: 'Consolidated into Section 318(4) of BNS',
-  },
-  {
-    id: 'CrPC-41',
-    oldCode: 'CrPC 41',
-    newCode: 'BNSS 35',
-    title: 'When police may arrest without warrant',
-    note: 'Adds safeguards for senior citizens & infirm persons',
-  },
-  {
-    id: 'IEA-27',
-    oldCode: 'IEA 27',
-    newCode: 'BSA 23',
-    title: 'Information received from accused in custody',
-    note: 'Consolidates IEA Sections 25, 26, and 27',
-  },
-];
+  { key: 'ipc302', id: 'IPC-302', newId: 'BNS-103(1)' },
+  { key: 'ipc420', id: 'IPC-420', newId: 'BNS-318(4)' },
+  { key: 'crpc41', id: 'CrPC-41', newId: 'BNSS-35' },
+  { key: 'iea27', id: 'IEA-27', newId: 'BSA-23' },
+] as const;
 
 export const HomePage: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedPresetIdx, setSelectedPresetIdx] = useState(0);
   const activePreset = LIVE_BRIDGE_PRESETS[selectedPresetIdx];
@@ -77,23 +55,14 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="brass" className="bg-brass-500/20 text-brass-100 border-brass-400/30">
-                Supreme Court Research · IPC ↔ BNS Transition
+                {t('home.badge')}
               </Badge>
-              {user && (
-                <span className="text-xs text-emerald-300 font-medium inline-flex items-center gap-1">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Signed in as {user.name}
-                </span>
-              )}
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-              Bridge Indian case facts to verified Supreme Court precedents.
+              {t('home.heroTitle')}
             </h1>
-            <p className="text-sm sm:text-lg text-slate-200 max-w-2xl">
-              NyayaSetu combines hybrid precedent retrieval, statutory violation prediction, and
-              side-by-side IPC↔BNS mapping in one verified workspace.
-            </p>
+            <p className="text-sm sm:text-lg text-slate-200 max-w-2xl">{t('home.heroText')}</p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               {user ? (
@@ -104,7 +73,7 @@ export const HomePage: React.FC = () => {
                       className="w-full sm:w-auto bg-brass-500 hover:bg-brass-400 text-brand-950 font-semibold shadow-glow"
                       rightIcon={<ArrowRight className="h-4 w-4" />}
                     >
-                      Start research
+                      {t('home.startResearch')}
                     </Button>
                   </Link>
                   <Link to="/sections">
@@ -114,7 +83,7 @@ export const HomePage: React.FC = () => {
                       className="w-full sm:w-auto bg-white/10 text-white border-white/20 hover:bg-white/20 dark:bg-white/10 dark:text-white dark:border-white/20 dark:hover:bg-white/20"
                       leftIcon={<ArrowLeftRight className="h-4 w-4" />}
                     >
-                      Open IPC↔BNS Converter
+                      {t('home.openConverter')}
                     </Button>
                   </Link>
                   <Link to="/stats">
@@ -124,7 +93,7 @@ export const HomePage: React.FC = () => {
                       className="w-full sm:w-auto text-slate-200 hover:text-white hover:bg-white/10 dark:text-slate-200 dark:hover:bg-white/10"
                       leftIcon={<BarChart3 className="h-4 w-4" />}
                     >
-                      Statistics
+                      {t('home.statistics')}
                     </Button>
                   </Link>
                 </>
@@ -136,7 +105,7 @@ export const HomePage: React.FC = () => {
                       className="w-full sm:w-auto bg-brass-500 hover:bg-brass-400 text-brand-950 font-semibold shadow-glow"
                       rightIcon={<ArrowRight className="h-4 w-4" />}
                     >
-                      Sign In to Start Research
+                      {t('home.signInToStart')}
                     </Button>
                   </Link>
                   <Link to="/signup">
@@ -145,7 +114,7 @@ export const HomePage: React.FC = () => {
                       size="lg"
                       className="w-full sm:w-auto bg-white/10 text-white border-white/20 hover:bg-white/20 dark:bg-white/10 dark:text-white dark:border-white/20 dark:hover:bg-white/20"
                     >
-                      Create Free Account
+                      {t('home.createAccount')}
                     </Button>
                   </Link>
                 </>
@@ -159,9 +128,9 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-brass-300 flex items-center gap-1.5">
                   <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  Live Statutory Bridge
+                  {t('home.bridge.title')}
                 </span>
-                <span className="text-[11px] font-mono text-slate-400">Interactive Preview</span>
+                <span className="text-[11px] font-mono text-slate-400">{t('home.bridge.preview')}</span>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -176,7 +145,7 @@ export const HomePage: React.FC = () => {
                         : 'bg-white/10 text-slate-200 hover:bg-white/20'
                     }`}
                   >
-                    {preset.oldCode}
+                    {formatSectionId(preset.id)}
                   </button>
                 ))}
               </div>
@@ -184,26 +153,30 @@ export const HomePage: React.FC = () => {
               <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30">
-                    <p className="text-[10px] uppercase text-amber-300">Repealed</p>
-                    <p className="font-mono font-bold text-sm text-white">{activePreset.oldCode}</p>
+                    <p className="text-[10px] uppercase text-amber-300">{t('home.bridge.repealed')}</p>
+                    <p className="font-mono font-bold text-sm text-white">{formatSectionId(activePreset.id)}</p>
                   </div>
                   <ArrowRight className="h-5 w-5 text-brass-400 shrink-0" aria-hidden="true" />
                   <div className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-right">
-                    <p className="text-[10px] uppercase text-emerald-300">In Force</p>
-                    <p className="font-mono font-bold text-sm text-white">{activePreset.newCode}</p>
+                    <p className="text-[10px] uppercase text-emerald-300">{t('home.bridge.inForce')}</p>
+                    <p className="font-mono font-bold text-sm text-white">{formatSectionId(activePreset.newId)}</p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-white">{activePreset.title}</p>
-                  <p className="text-xs text-slate-300 mt-1">{activePreset.note}</p>
+                  <p className="text-sm font-semibold text-white">
+                    {t(`home.bridge.presets.${activePreset.key}.title`)}
+                  </p>
+                  <p className="text-xs text-slate-300 mt-1">
+                    {t(`home.bridge.presets.${activePreset.key}.note`)}
+                  </p>
                 </div>
 
                 <Link
                   to={`/sections/${encodeURIComponent(activePreset.id)}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-brass-300 hover:text-brass-200"
                 >
-                  <span>Compare full text side by side</span>
+                  <span>{t('home.bridge.compare')}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -220,13 +193,13 @@ export const HomePage: React.FC = () => {
           </div>
           <div>
             <p className="text-xs font-mono text-brass-600 dark:text-brass-400 font-semibold">
-              01 · MULTIMODAL INTAKE
+              {t('home.steps.intake.tag')}
             </p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
-              Text, PDF/DOCX, or Voice
+              {t('home.steps.intake.title')}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Describe facts directly, upload an FIR, or dictate up to 2 minutes in English.
+              {t('home.steps.intake.text')}
             </p>
           </div>
         </div>
@@ -237,13 +210,13 @@ export const HomePage: React.FC = () => {
           </div>
           <div>
             <p className="text-xs font-mono text-brass-600 dark:text-brass-400 font-semibold">
-              02 · DUAL AI ENGINE
+              {t('home.steps.engine.tag')}
             </p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
-              BGE-M3 + InLegalBERT
+              {t('home.steps.engine.title')}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Hybrid RRF search finds precedents while the ensemble scores applicable IPC/BNS sections.
+              {t('home.steps.engine.text')}
             </p>
           </div>
         </div>
@@ -254,13 +227,13 @@ export const HomePage: React.FC = () => {
           </div>
           <div>
             <p className="text-xs font-mono text-brass-600 dark:text-brass-400 font-semibold">
-              03 · CITATION GUARD
+              {t('home.steps.citations.tag')}
             </p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
-              Every Citation Verified
+              {t('home.steps.citations.title')}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Every [C1] case and [S1] statute is checked against real records before display.
+              {t('home.steps.citations.text')}
             </p>
           </div>
         </div>
@@ -268,24 +241,27 @@ export const HomePage: React.FC = () => {
 
       {/* Three Feature Tiles */}
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Core Capabilities</h2>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          {t('home.capabilitiesTitle')}
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <Card interactive padding="lg" className="flex flex-col justify-between space-y-4">
             <div className="space-y-2.5">
               <div className="h-10 w-10 rounded-xl bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 flex items-center justify-center">
                 <FileSearch className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Similar Cases</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {t('home.features.cases.title')}
+              </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Search 2,533 Supreme Court judgments using hybrid semantic (BGE-M3) and keyword
-                (BM25) retrieval fused via Reciprocal Rank Fusion.
+                {t('home.features.cases.text')}
               </p>
             </div>
             <Link
               to="/search"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-900 dark:hover:text-brand-200"
             >
-              <span>Search judgments</span>
+              <span>{t('home.features.cases.link')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Card>
@@ -296,18 +272,17 @@ export const HomePage: React.FC = () => {
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Possible Violations
+                {t('home.features.sections.title')}
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Predict likely IPC sections directly from case facts, FIRs, or voice dictation
-                using our InLegalBERT + TF-IDF ensemble with verified citations.
+                {t('home.features.sections.text')}
               </p>
             </div>
             <Link
               to="/search"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-900 dark:hover:text-brand-200"
             >
-              <span>Analyze facts</span>
+              <span>{t('home.features.sections.link')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Card>
@@ -318,18 +293,17 @@ export const HomePage: React.FC = () => {
                 <Scale className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                IPC↔BNS Converter
+                {t('home.features.converter.title')}
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Compare repealed IPC, CrPC, and IEA provisions side by side against BNS, BNSS, and
-                BSA equivalents, and find cases citing either code.
+                {t('home.features.converter.text')}
               </p>
             </div>
             <Link
               to="/sections"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-900 dark:hover:text-brand-200"
             >
-              <span>Explore converter</span>
+              <span>{t('home.features.converter.link')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Card>
@@ -342,7 +316,7 @@ export const HomePage: React.FC = () => {
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
             <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Quick Statutory Lookups
+              {t('home.quickLookups')}
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -352,7 +326,9 @@ export const HomePage: React.FC = () => {
                 to={`/sections/${encodeURIComponent(item.id)}`}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-900/40 hover:border-brand-200 dark:hover:border-brand-600 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 transition-colors"
               >
-                {item.label}
+                {item.to
+                  ? `${formatSectionId(item.id)} ↔ ${formatSectionId(item.to)}`
+                  : formatSectionId(item.id)}
               </Link>
             ))}
           </div>
@@ -360,24 +336,23 @@ export const HomePage: React.FC = () => {
 
         <Card padding="md" className="lg:col-span-5 flex flex-col justify-between gap-3">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Explore Analytics &amp; Past Work
+            {t('home.exploreTitle')}
           </h2>
           <div className="flex flex-wrap gap-2">
             <Link to="/stats">
               <Button variant="secondary" size="sm" leftIcon={<BarChart3 className="h-3.5 w-3.5" />}>
-                Judgment Statistics
+                {t('home.statsLink')}
               </Button>
             </Link>
             <Link to="/history">
               <Button variant="secondary" size="sm" leftIcon={<History className="h-3.5 w-3.5" />}>
-                Query History
+                {t('home.historyLink')}
               </Button>
             </Link>
           </div>
         </Card>
       </section>
 
-      <Disclaimer />
     </div>
   );
 };

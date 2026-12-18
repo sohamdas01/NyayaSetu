@@ -1,8 +1,39 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Database, Layers, Users } from 'lucide-react';
+import { CheckCircle2, Database, Gauge, Layers, Loader2, XCircle } from 'lucide-react';
 import { getHealth, USE_MOCKS } from '@/api/client';
-import { Badge, Card, Disclaimer, PageHeader } from '@/components';
+import { Badge, Card, PageHeader } from '@/components';
+import { formatDate } from '@/lib/format';
+
+interface EvalResult {
+  task: string;
+  metric: string;
+  value: string;
+  comparison?: string;
+  detail?: string;
+}
+
+/** Offline evaluation results of the fine-tuned models. */
+const EVAL_RESULTS: EvalResult[] = [
+  {
+    task: 'Statute retrieval',
+    metric: 'Accuracy@10',
+    value: '63.0%',
+    comparison: 'Base model 38.8%',
+  },
+  {
+    task: 'Precedent retrieval',
+    metric: 'Accuracy@10',
+    value: '36.7%',
+    comparison: 'Base model 24.0% · BM25 29.7%',
+  },
+  {
+    task: 'Section prediction',
+    metric: 'Top-3 accuracy',
+    value: '84.5%',
+    detail: 'Micro-F1 0.507 · Macro-F1 0.399',
+  },
+];
 
 const DATASETS = [
   {
@@ -49,39 +80,95 @@ const MODELS = [
 ];
 
 export const AboutPage: React.FC = () => {
-  const { data: health } = useQuery({
+  const {
+    data: health,
+    isPending,
+    isSuccess,
+  } = useQuery({
     queryKey: ['health'],
     queryFn: getHealth,
+    retry: false,
   });
+
+  // Green "OK" only when /api/health answered and reported ok; red otherwise.
+  const apiOk = isSuccess && health?.status?.toLowerCase() === 'ok';
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <PageHeader
-        title="System Accuracy, Datasets & Architecture"
-        subtitle="Overview of the datasets, fine-tuned models, citation validation pipeline, and live index status."
+        title="Accuracy, Datasets & Models"
+        subtitle="Live API status, offline evaluation results, and the datasets and models behind NyayaSetu."
       />
 
       <Card padding="md" className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-3" role="status" aria-live="polite">
+          {isPending ? (
+            <Loader2 className="h-5 w-5 text-slate-400 animate-spin shrink-0" aria-hidden="true" />
+          ) : apiOk ? (
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          ) : (
+            <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true" />
+          )}
           <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              API &amp; Index Status: {health?.status?.toUpperCase() || 'OK'}
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <span>API status:</span>
+              {isPending ? (
+                <span className="text-slate-500 dark:text-slate-400 font-medium">Checking…</span>
+              ) : apiOk ? (
+                <span className="text-emerald-700 dark:text-emerald-400">OK</span>
+              ) : (
+                <span className="text-rose-700 dark:text-rose-400">Unavailable</span>
+              )}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {health
-                ? `${health.judgments_indexed.toLocaleString()} judgments indexed · Data as of ${health.data_as_of}`
-                : 'Connecting to service…'}
+              {apiOk && health
+                ? `${health.judgments_indexed.toLocaleString('en-IN')} judgments indexed · data as of ${formatDate(health.data_as_of)}`
+                : isPending
+                  ? 'Contacting /api/health…'
+                  : 'The service did not respond to /api/health.'}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={health?.models_loaded ? 'success' : 'warning'}>
-            {health?.models_loaded ? 'Models Loaded' : 'Warming Up'}
-          </Badge>
-          {USE_MOCKS && <Badge variant="brass">Contract Mock Mode</Badge>}
+          {apiOk && health && (
+            <Badge variant={health.models_loaded ? 'success' : 'warning'}>
+              {health.models_loaded ? 'Models loaded' : 'Models loading'}
+            </Badge>
+          )}
+          {USE_MOCKS && <Badge variant="brass">Mock data</Badge>}
         </div>
       </Card>
+
+      <section className="space-y-3" aria-labelledby="eval-heading">
+        <div className="flex items-center gap-2">
+          <Gauge className="h-4 w-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
+          <h2 id="eval-heading" className="text-base font-bold text-slate-900 dark:text-slate-100">
+            Evaluation results
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {EVAL_RESULTS.map((r) => (
+            <Card key={r.task} padding="md" className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {r.task}
+              </p>
+              <p className="text-3xl font-bold tabular-nums text-brand-900 dark:text-brand-200">
+                {r.value}
+              </p>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{r.metric}</p>
+              {r.comparison && (
+                <p className="text-xs text-slate-600 dark:text-slate-400">{r.comparison}</p>
+              )}
+              {r.detail && (
+                <p className="text-xs font-mono text-slate-600 dark:text-slate-400">{r.detail}</p>
+              )}
+            </Card>
+          ))}
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Measured offline on held-out benchmark data. Results on your own queries may differ.
+        </p>
+      </section>
 
       <Card padding="lg" className="space-y-4">
         <div className="flex items-center gap-2">
@@ -151,42 +238,6 @@ export const AboutPage: React.FC = () => {
         </div>
       </Card>
 
-      <Card padding="lg" className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-brand-700 dark:text-brand-400" aria-hidden="true" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-            Team Ownership (Playbook Architecture)
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
-          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <p className="font-bold text-slate-900 dark:text-slate-100">AI Track</p>
-            <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-              Qdrant indexing, BGE-M3 + BM25, InLegalBERT LSI, LLM writer &amp; citation validator
-            </p>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <p className="font-bold text-slate-900 dark:text-slate-100">Backend Track</p>
-            <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-              FastAPI endpoints, PyMuPDF/DOCX, Whisper CPU, DuckDB stats &amp; SQLite history
-            </p>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <p className="font-bold text-slate-900 dark:text-slate-100">Frontend A</p>
-            <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-              App shell, API client, text/file/voice research flow, citation results &amp; print view
-            </p>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <p className="font-bold text-slate-900 dark:text-slate-100">Frontend B</p>
-            <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-              Design system, IPC↔BNS converter, case detail, Recharts stats, history &amp; accuracy
-            </p>
-          </div>
-        </div>
-      </Card>
-
-      <Disclaimer dataAsOf={health?.data_as_of} />
     </div>
   );
 };

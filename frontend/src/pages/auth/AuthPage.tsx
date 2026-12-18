@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight,
   ArrowRight,
-  Building2,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -11,21 +10,15 @@ import {
   Mail,
   Scale,
   ShieldCheck,
-  Sparkles,
   User,
 } from 'lucide-react';
-import { useAuth, type UserRole } from '@/context/AuthContext';
-import { Badge, Button, Card, ErrorBanner } from '@/components';
+import { USE_MOCKS } from '@/api/client';
+import { useAuth } from '@/context/AuthContext';
+import { Button, Card, ErrorBanner } from '@/components';
 
 interface AuthPageProps {
   initialMode?: 'signin' | 'signup';
 }
-
-const ROLES: Array<{ value: UserRole; hint: string }> = [
-  { value: 'Advocate', hint: 'Litigation & brief prep' },
-  { value: 'Law Student', hint: 'Moot court & study' },
-  { value: 'Legal Researcher', hint: 'Policy & academic' },
-];
 
 function getPasswordStrength(pw: string): { label: string; pct: number; color: string } {
   if (!pw) return { label: '', pct: 0, color: 'bg-slate-200 dark:bg-slate-700' };
@@ -44,17 +37,14 @@ function getPasswordStrength(pw: string): { label: string; pct: number; color: s
 export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, signUp, signInDemo, isAuthenticated } = useAuth();
+  const { signIn, signUp, isAuthenticated } = useAuth();
 
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('Advocate');
-  const [organization, setOrganization] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
@@ -64,7 +54,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
 
   const authState = (location.state as { from?: string; reason?: string } | null) ?? null;
   const redirectTo = authState?.from || '/search';
-  const authRequiredNotice = authState?.reason === 'auth_required';
+  const authNotice =
+    authState?.reason === 'session_expired'
+      ? 'Your session has ended. Please sign in again.'
+      : authState?.reason === 'auth_required'
+        ? 'Sign in or create an account to use NyayaSetu research, the IPC↔BNS converter, case details, statistics and your query history.'
+        : null;
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -82,26 +77,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
       if (mode === 'signin') {
         await signIn({ email, password });
       } else {
-        await signUp({ name, email, password, role, organization });
+        await signUp({ name, email, password });
       }
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Authentication failed.'));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleDemoLogin = async () => {
-    setError(null);
-    setDemoLoading(true);
-    try {
-      await signInDemo();
-      navigate(redirectTo, { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error('Demo login failed.'));
-    } finally {
-      setDemoLoading(false);
     }
   };
 
@@ -215,14 +197,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
             </button>
           </div>
 
-          {authRequiredNotice && !error && (
+          {authNotice && !error && (
             <div
               role="status"
               className="rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/60 px-4 py-3 text-xs sm:text-sm text-brand-900 dark:text-brand-200"
             >
-              Sign in or create an account to access NyayaSetu legal research, IPC↔BNS converter,
-              case details, statistics, and query history.
+              {authNotice}
             </div>
+          )}
+
+          {USE_MOCKS && (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Mock mode: no server is called. Any email and password start a local session
+              in this browser.
+            </p>
           )}
 
           {error && <ErrorBanner error={error} />}
@@ -245,9 +233,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
                     id="auth-name"
                     type="text"
                     required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Adv. Priya Nair"
+                    placeholder="Your full name"
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                   />
                 </div>
@@ -270,6 +259,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
                   id="auth-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@chambers.in"
@@ -301,6 +291,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
                   id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'signin' ? 'Enter your password' : 'Minimum 6 characters'}
@@ -325,64 +316,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
               )}
             </div>
 
-            {mode === 'signup' && (
-              <>
-                <div className="space-y-1.5">
-                  <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Your Role
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {ROLES.map((r) => {
-                      const active = role === r.value;
-                      return (
-                        <button
-                          key={r.value}
-                          type="button"
-                          onClick={() => setRole(r.value)}
-                          className={`p-2.5 rounded-xl border text-left transition-all ${
-                            active
-                              ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/40 dark:border-brand-400'
-                              : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-                          }`}
-                        >
-                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                            {r.value}
-                          </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {r.hint}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="auth-org"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                  >
-                    Bar Association / Law School{' '}
-                    <span className="font-normal text-slate-400">(optional)</span>
-                  </label>
-                  <div className="relative">
-                    <Building2
-                      className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
-                      aria-hidden="true"
-                    />
-                    <input
-                      id="auth-org"
-                      type="text"
-                      value={organization}
-                      onChange={(e) => setOrganization(e.target.value)}
-                      placeholder="e.g. NLSIU Bengaluru or Bar Council of India"
-                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
             <Button
               type="submit"
               variant="primary"
@@ -394,35 +327,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
               {mode === 'signin' ? 'Sign In to Workspace' : 'Create Account & Start'}
             </Button>
           </form>
-
-          {/* Divider + Demo Account */}
-          <div className="relative flex py-1 items-center">
-            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-            <span className="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-              Instant Demo Access
-            </span>
-            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-          </div>
-
-          <div className="space-y-3">
-            <Button
-              variant="secondary"
-              size="md"
-              loading={demoLoading}
-              onClick={handleDemoLogin}
-              leftIcon={<Sparkles className="h-4 w-4 text-brass-600 dark:text-brass-400" />}
-              className="w-full"
-            >
-              Continue as Demo Advocate (Adv. Aarav Mehta)
-            </Button>
-
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
-              <Badge variant="neutral">Local Session Auth</Badge>
-              <Link to="/about" className="hover:text-brand-700 dark:hover:text-brand-300 underline">
-                View accuracy &amp; datasets →
-              </Link>
-            </div>
-          </div>
         </div>
       </Card>
     </div>

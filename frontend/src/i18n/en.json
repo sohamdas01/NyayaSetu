@@ -1,0 +1,220 @@
+{
+  "common": {
+    "quickLookup": "Quick lookup",
+    "research": "Research"
+  },
+  "layout": {
+    "nav": {
+      "label": "Main navigation",
+      "mobileLabel": "Mobile navigation",
+      "research": "Research",
+      "sections": "IPC ↔ BNS",
+      "stats": "Statistics",
+      "history": "History",
+      "about": "Accuracy"
+    },
+    "mockBadge": "MOCK DATA",
+    "mockBadgeTitle": "Responses come from contracts/mocks, not the backend.",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "profile": "Profile",
+    "history": "Query History",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "footerTagline": "NyayaSetu · Supreme Court precedent search & IPC↔BNS statutory bridge",
+    "judgmentsIndexed": "{{total}} judgments indexed",
+    "uiKit": "UI Kit"
+  },
+  "disclaimer": {
+    "text": "Research aid, not legal advice. Verify with the official text.",
+    "dataAsOf": "Judgments indexed up to {{date}}"
+  },
+  "home": {
+    "badge": "Supreme Court Research · IPC ↔ BNS Transition",
+    "heroTitle": "Connect Indian case facts to relevant Supreme Court precedents.",
+    "heroText": "NyayaSetu combines precedent search, likely-section prediction and side-by-side IPC↔BNS mapping in one workspace.",
+    "startResearch": "Start research",
+    "openConverter": "Open IPC↔BNS Converter",
+    "statistics": "Statistics",
+    "signInToStart": "Sign In to Start Research",
+    "createAccount": "Create Free Account",
+    "bridge": {
+      "title": "Live Statutory Bridge",
+      "preview": "Interactive Preview",
+      "repealed": "Repealed",
+      "inForce": "In Force",
+      "compare": "Compare full text side by side",
+      "presets": {
+        "ipc302": {
+          "title": "Punishment for murder",
+          "note": "Same offence; renumbered under the Bharatiya Nyaya Sanhita, 2023"
+        },
+        "ipc420": {
+          "title": "Cheating & dishonestly inducing delivery of property",
+          "note": "Consolidated into Section 318(4) of the BNS"
+        },
+        "crpc41": {
+          "title": "When police may arrest without warrant",
+          "note": "Adds safeguards for senior citizens and infirm persons"
+        },
+        "iea27": {
+          "title": "Information received from accused in custody",
+          "note": "Consolidates IEA Sections 25, 26 and 27"
+        }
+      }
+    },
+    "steps": {
+      "intake": {
+        "tag": "01 · MULTIMODAL INTAKE",
+        "title": "Text, PDF/DOCX, or Voice",
+        "text": "Describe facts directly, upload an FIR, or dictate up to 2 minutes in English."
+      },
+      "engine": {
+        "tag": "02 · DUAL AI ENGINE",
+        "title": "BGE-M3 + InLegalBERT",
+        "text": "Hybrid search finds precedents while the ensemble scores applicable IPC/BNS sections."
+      },
+      "citations": {
+        "tag": "03 · CITATION GUARD",
+        "title": "Citations Checked",
+        "text": "Citations are checked, and any that can't be verified are flagged."
+      }
+    },
+    "capabilitiesTitle": "Core Capabilities",
+    "features": {
+      "cases": {
+        "title": "Similar Cases",
+        "text": "Search 2,533 Supreme Court judgments using semantic (BGE-M3) and keyword (BM25) retrieval, fused with Reciprocal Rank Fusion.",
+        "link": "Search judgments"
+      },
+      "sections": {
+        "title": "Possible Violations",
+        "text": "Predict likely IPC sections from case facts, FIRs or voice dictation using an InLegalBERT + TF-IDF ensemble.",
+        "link": "Analyse facts"
+      },
+      "converter": {
+        "title": "IPC↔BNS Converter",
+        "text": "Compare repealed IPC, CrPC and IEA provisions side by side with their BNS, BNSS and BSA equivalents, and find cases citing either code.",
+        "link": "Explore converter"
+      }
+    },
+    "quickLookups": "Quick Statutory Lookups",
+    "exploreTitle": "Explore Analytics & Past Work",
+    "statsLink": "Judgment Statistics",
+    "historyLink": "Query History"
+  },
+  "search": {
+    "title": "Legal Research & Fact Analysis",
+    "subtitle": "Describe the case facts in English, upload an FIR or judgment, or dictate by voice to find Supreme Court precedents and IPC↔BNS sections.",
+    "analysingTitle": "Analysing your legal query",
+    "analysingSubtitle": "Searching Supreme Court judgments, predicting sections and checking citations.",
+    "examplesLabel": "Try an example:",
+    "examples": {
+      "murder": {
+        "label": "Land dispute stabbing",
+        "text": "Accused attacked the victim with a knife after a land dispute; victim died in hospital two days later."
+      },
+      "dowry": {
+        "label": "Dowry death",
+        "text": "My sister died of burn injuries three years after her marriage. Her husband and in-laws kept demanding more dowry and harassing her."
+      },
+      "cheating": {
+        "label": "Property cheating",
+        "text": "My client was arrested for cheating in a property sale where advance consideration was taken on a forged title deed."
+      },
+      "theft": {
+        "label": "House-breaking theft",
+        "text": "The accused broke into a locked house at night while the family was away and stole jewellery and cash."
+      },
+      "lookup": {
+        "label": "What is IPC 420?",
+        "text": "What is IPC 420?"
+      }
+    },
+    "queryLabel": "Case facts or section question (English)",
+    "queryPlaceholder": "Example: Accused attacked the victim with a knife after a boundary dispute over agricultural land. The victim was admitted to hospital and died two days later...",
+    "counter": "{{count}}/{{max}}",
+    "tooShort": "Enter at least 10 characters",
+    "tooLong": "Limit is 5,000 characters",
+    "upload": {
+      "title": "Upload document",
+      "hint": "PDF, DOCX or TXT · max 10 MB",
+      "choose": "Choose file",
+      "uploading": "Uploading…",
+      "remove": "Remove {{name}}",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
+      "truncated": "Only the first 20,000 characters of the text were kept.",
+      "invalidTitle": "Invalid file",
+      "unsupported": "Unsupported file type. Please upload a PDF, DOCX or TXT file.",
+      "tooLarge": "Files must be 10 MB or smaller."
+    },
+    "voice": {
+      "title": "Dictate case facts",
+      "hint": "Up to 2 minutes · English",
+      "record": "Record",
+      "stop": "Stop",
+      "waiting": "Waiting for microphone permission…",
+      "recording": "Recording…",
+      "timeLeft": "{{time}} left",
+      "transcribing": "Transcribing…",
+      "errorTitle": "Microphone unavailable",
+      "unsupported": "Voice recording is not supported in this browser. Type or upload the facts instead.",
+      "denied": "Microphone permission was denied. To dictate, allow microphone access for this site in your browser settings and try again, or type or upload the facts instead.",
+      "notFound": "No microphone was found. Connect one, or type or upload the facts instead.",
+      "failed": "The microphone could not be started. Type or upload the facts instead."
+    },
+    "privacy": "Uploaded files and audio are processed in memory and never stored.",
+    "submit": "Research Precedents"
+  },
+  "results": {
+    "title": "Research Results",
+    "querySubtitle": "Query: \"{{query}}\"",
+    "queryIdSubtitle": "Query ID: {{id}}",
+    "newSearch": "New search",
+    "refine": "Refine query",
+    "notCachedTitle": "This result is no longer in cache",
+    "notCachedText": "Saved results expire after a while. Run the search again to get fresh results.",
+    "runAgain": "Run again",
+    "similarTitle": "Similar Supreme Court Judgments",
+    "found": "{{count}} found",
+    "noCasesTitle": "No matching precedents",
+    "noCasesText": "Try adding more factual details (dates, offence conduct, or statutory provisions) and run the search again.",
+    "loading": {
+      "step1": "Searching 2,533 Supreme Court judgments…",
+      "step2": "Predicting applicable IPC & BNS sections…",
+      "step3": "Writing a cited answer and checking references…",
+      "note": "Full research queries usually finish within 10 seconds."
+    },
+    "answer": {
+      "title": "Answer",
+      "copy": "Copy",
+      "copied": "Copied",
+      "print": "Print",
+      "warnings": "Verification Warnings",
+      "unmapped": "Reference not found in the citation list",
+      "unverified": "Could not be verified: {{title}} ({{id}})",
+      "authorities": "Referenced Authorities",
+      "verified": "Verified",
+      "notVerified": "Not verified"
+    },
+    "match": "{{pct}}% match",
+    "sectionsPanel": {
+      "title": "Possible Statutory Violations",
+      "subtitle": "Predicted IPC provisions paired with their BNS equivalents.",
+      "empty": "No statutory provisions predicted for this query.",
+      "alsoConsider": "Also consider"
+    },
+    "sectionChip": {
+      "to": "to",
+      "otherAct": "May be another Act's section"
+    },
+    "mapping": {
+      "title": "Section mapping",
+      "none": "No mapped equivalent in the other code."
+    }
+  }
+}

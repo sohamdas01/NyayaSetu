@@ -1,187 +1,120 @@
-import React, { createContext, useContext, useState } from 'react';
-
-export type UserRole = 'Advocate' | 'Law Student' | 'Legal Researcher';
-
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  organization?: string;
-  createdAt: string;
-}
-
-interface StoredUser extends AuthUser {
-  passwordHash: string;
-}
-
-export interface SignInPayload {
-  email: string;
-  password: string;
-}
-
-export interface SignUpPayload {
-  name: string;
-  email: string;
-  password: string;
-  role: UserRole;
-  organization?: string;
-}
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { getCurrentUser, login, logout, signup } from '@/api/client';
+import {
+  clearSession,
+  getStoredUser,
+  getToken,
+  removeLegacyAuthData,
+  saveSession,
+  saveStoredUser,
+  setUnauthorizedHandler,
+} from '@/api/session';
+import type { AuthUser, LoginRequest, SignupRequest } from '@/types/api';
 
 interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
-  signIn: (payload: SignInPayload) => Promise<AuthUser>;
-  signUp: (payload: SignUpPayload) => Promise<AuthUser>;
-  signInDemo: () => Promise<AuthUser>;
-  signOut: () => void;
+  signIn: (payload: LoginRequest) => Promise<AuthUser>;
+  signUp: (payload: SignupRequest) => Promise<AuthUser>;
+  signOut: () => Promise<void>;
 }
-
-const USERS_KEY = 'nyayasetu_auth_users';
-const SESSION_KEY = 'nyayasetu_auth_session';
-
-const DEMO_USER: StoredUser = {
-  id: 'usr_demo_advocate',
-  name: 'Adv. Aarav Mehta',
-  email: 'aarav.mehta@nyayasetu.in',
-  role: 'Advocate',
-  organization: 'Delhi High Court Bar',
-  createdAt: '2026-12-01T09:00:00Z',
-  passwordHash: 'demo1234',
-};
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-function readUsers(): StoredUser[] {
-  try {
-    const raw = localStorage.getItem(USERS_KEY);
-    if (!raw) return [DEMO_USER];
-    const parsed = JSON.parse(raw) as StoredUser[];
-    if (!parsed.some((u) => u.email === DEMO_USER.email)) {
-      return [DEMO_USER, ...parsed];
-    }
-    return parsed;
-  } catch {
-    return [DEMO_USER];
-  }
+function initialUser(): AuthUser | null {
+  return getToken() ? getStoredUser() : null;
 }
 
-function writeUsers(users: StoredUser[]) {
-  try {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  } catch {
-    // Ignore storage issues
-  }
-}
-
-function readSession(): AuthUser | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeSession(user: AuthUser | null) {
-  try {
-    if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    else localStorage.removeItem(SESSION_KEY);
-  } catch {
-    // Ignore storage issues
-  }
-}
-
-const delay = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms));
-
+/**
+ * Must sit inside BrowserRouter and QueryClientProvider: on a 401 it clears the
+ * cached queries (history is per user) and redirects to /signin.
+ */
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<AuthUser | null>(readSession);
+  const [user, setUser] = useState<AuthUser | null>(initialUser);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
 
-  const signIn = async ({ email, password }: SignInPayload): Promise<AuthUser> => {
-    await delay();
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password) {
-      throw new Error('Please enter both your email address and password.');
-    }
+  const locationRef = useRef(location);
+  locationRef.current = location;
 
-    const users = readUsers();
-    const match = users.find((u) => u.email.toLowerCase() === cleanEmail);
-    if (!match || match.passwordHash !== password) {
-      throw new Error('Invalid email or password. Try the demo account or create a new account.');
-    }
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      queryClient.clear();
+      const { pathname, search } = locationRef.current;
+      if (pathname !== '/signin' && pathname !== '/signup') {
+        navigate('/signin', {
+          replace: true,
+          state: { from: `${pathname}${search}`, reason: 'session_expired' },
+        });
+      }
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [navigate, queryClient]);
 
-    const { passwordHash: _pw, ...safeUser } = match;
-    writeSession(safeUser);
-    setUser(safeUser);
-    return safeUser;
-  };
-
-  const signUp = async ({
-    name,
-    email,
-    password,
-    role,
-    organization,
-  }: SignUpPayload): Promise<AuthUser> => {
-    await delay();
-    const cleanName = name.trim();
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (cleanName.length < 2) {
-      throw new Error('Please enter your full name (at least 2 characters).');
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      throw new Error('Please enter a valid email address.');
-    }
-    if (password.length < 6) {
-      throw new Error('Password must be at least 6 characters long.');
-    }
-
-    const users = readUsers();
-    if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
-      throw new Error('An account with this email already exists. Please sign in instead.');
-    }
-
-    const newUser: StoredUser = {
-      id: `usr_${Math.random().toString(16).slice(2, 10)}`,
-      name: cleanName,
-      email: cleanEmail,
-      role,
-      organization: organization?.trim() || undefined,
-      createdAt: new Date().toISOString(),
-      passwordHash: password,
+  // On start-up: drop data from the old local-only auth, then confirm the
+  // stored token is still valid. A 401 is handled by the handler above.
+  useEffect(() => {
+    removeLegacyAuthData();
+    if (!getToken()) return;
+    let cancelled = false;
+    getCurrentUser()
+      .then(({ user: fresh }) => {
+        if (cancelled) return;
+        saveStoredUser(fresh);
+        setUser(fresh);
+      })
+      .catch(() => {
+        // Network errors keep the cached session; 401 already cleared it.
+      });
+    return () => {
+      cancelled = true;
     };
+  }, []);
 
-    writeUsers([newUser, ...users]);
-    const { passwordHash: _pw, ...safeUser } = newUser;
-    writeSession(safeUser);
-    setUser(safeUser);
-    return safeUser;
-  };
+  const startSession = useCallback(
+    (token: string, next: AuthUser) => {
+      saveSession(token, next);
+      queryClient.clear();
+      setUser(next);
+      return next;
+    },
+    [queryClient],
+  );
 
-  const signInDemo = async (): Promise<AuthUser> => {
-    await delay(300);
-    const { passwordHash: _pw, ...safeDemo } = DEMO_USER;
-    writeSession(safeDemo);
-    setUser(safeDemo);
-    return safeDemo;
-  };
+  const signIn = useCallback(
+    async (payload: LoginRequest) => {
+      const res = await login(payload);
+      return startSession(res.token, res.user);
+    },
+    [startSession],
+  );
 
-  const signOut = () => {
-    writeSession(null);
+  const signUp = useCallback(
+    async (payload: SignupRequest) => {
+      const res = await signup(payload);
+      return startSession(res.token, res.user);
+    },
+    [startSession],
+  );
+
+  const signOut = useCallback(async () => {
+    try {
+      await logout();
+    } catch {
+      // The local session is cleared even if the server call fails.
+    }
+    clearSession();
+    queryClient.clear();
     setUser(null);
-  };
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: Boolean(user),
-        signIn,
-        signUp,
-        signInDemo,
-        signOut,
-      }}
+      value={{ user, isAuthenticated: Boolean(user), signIn, signUp, signOut }}
     >
       {children}
     </AuthContext.Provider>

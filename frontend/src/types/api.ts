@@ -164,3 +164,35 @@ export interface HealthResponse {
   data_as_of: string;
   judgments_indexed: number;
 }
+
+// ---------------------------------------------------------------------------
+// Auth (POST /api/auth/signup, POST /api/auth/login, GET /api/auth/me,
+// POST /api/auth/logout). Not yet in contracts/api_contract.md.
+// ---------------------------------------------------------------------------
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  created_at: string;
+}
+
+export interface SignupRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface MeResponse {
+  user: AuthUser;
+}

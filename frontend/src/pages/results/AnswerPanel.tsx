@@ -9,11 +9,17 @@ import {
   Printer,
   ShieldAlert,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { Citation, QueryResponse } from '@/types/api';
+import { formatSectionId } from '@/lib/sections';
 import { Badge, Button, Card, Disclaimer } from '@/components';
 
 interface AnswerPanelProps {
   data: QueryResponse;
+}
+
+function displayId(citation: Citation): string {
+  return citation.type === 'section' ? formatSectionId(citation.id) : citation.id;
 }
 
 function getCitationHref(citation: Citation): string {
@@ -23,6 +29,7 @@ function getCitationHref(citation: Citation): string {
 }
 
 export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const citationMap = new Map<string, Citation>();
@@ -47,10 +54,10 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex items-center gap-2 flex-wrap">
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            Synthesized Legal Analysis
+            {t('results.answer.title')}
           </h2>
           <Badge variant={data.route === 'lookup' ? 'brass' : 'brand'}>
-            {data.route === 'lookup' ? 'Fast Path Lookup' : 'Hybrid Research'}
+            {data.route === 'lookup' ? t('common.quickLookup') : t('common.research')}
           </Badge>
         </div>
 
@@ -71,7 +78,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
               )
             }
           >
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('results.answer.copied') : t('results.answer.copy')}
           </Button>
           <Button
             variant="secondary"
@@ -79,7 +86,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
             onClick={() => window.print()}
             leftIcon={<Printer className="h-3.5 w-3.5" />}
           >
-            Print
+            {t('results.answer.print')}
           </Button>
         </div>
       </div>
@@ -92,7 +99,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
         >
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
             <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
-            <span>Verification Warnings</span>
+            <span>{t('results.answer.warnings')}</span>
           </div>
           <ul className="list-disc list-inside text-xs sm:text-sm space-y-0.5 text-amber-900 dark:text-amber-200">
             {data.warnings.map((w, idx) => (
@@ -117,7 +124,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
               <span
                 key={idx}
                 className="inline-flex items-center gap-0.5 mx-0.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-mono align-baseline"
-                title="Unmapped reference"
+                title={t('results.answer.unmapped')}
               >
                 [{refKey}]
               </span>
@@ -129,7 +136,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
               <Link
                 key={idx}
                 to={getCitationHref(citation)}
-                title={`Unverified: ${citation.title} (${citation.id})`}
+                title={t('results.answer.unverified', { title: citation.title, id: displayId(citation) })}
                 className="inline-flex items-center gap-1 mx-0.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-slate-500 dark:text-slate-400 text-xs font-mono hover:bg-amber-50 dark:hover:bg-amber-950/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
                 <ShieldAlert className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -142,7 +149,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
             <Link
               key={idx}
               to={getCitationHref(citation)}
-              title={`${citation.title} (${citation.id})`}
+              title={`${citation.title} (${displayId(citation)})`}
               className="inline-flex items-center gap-0.5 mx-0.5 px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-900/50 border border-brand-200 dark:border-brand-700 text-brand-800 dark:text-brand-200 text-xs font-mono font-semibold hover:bg-brand-100 dark:hover:bg-brand-800/70 hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <span>[{refKey}]</span>
@@ -155,7 +162,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
       {data.citations.length > 0 && (
         <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Referenced Authorities
+            {t('results.answer.authorities')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {data.citations.map((c) => (
@@ -173,17 +180,17 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{c.title}</p>
-                  <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{c.id}</p>
+                  <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{displayId(c)}</p>
                 </div>
                 {c.verified ? (
                   <CheckCircle2
                     className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0"
-                    aria-label="Verified"
+                    aria-label={t('results.answer.verified')}
                   />
                 ) : (
                   <ShieldAlert
                     className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0"
-                    aria-label="Unverified"
+                    aria-label={t('results.answer.notVerified')}
                   />
                 )}
               </Link>

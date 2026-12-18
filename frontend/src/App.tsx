@@ -1,13 +1,15 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { Layout, ProtectedRoute } from '@/components';
 import { AboutPage } from '@/pages/about/AboutPage';
 import { AuthPage } from '@/pages/auth/AuthPage';
 import { ProfilePage } from '@/pages/auth/ProfilePage';
 import { CaseDetailPage } from '@/pages/cases/CaseDetailPage';
+import { CitingCasesPage } from '@/pages/citing/CitingCasesPage';
 import { ComponentsShowcasePage } from '@/pages/dev/ComponentsShowcasePage';
 import { HistoryPage } from '@/pages/history/HistoryPage';
 import { HomePage } from '@/pages/home/HomePage';
+import { NotFoundPage } from '@/pages/notfound/NotFoundPage';
 import { ResultsPage } from '@/pages/results/ResultsPage';
 import { SearchPage } from '@/pages/search/SearchPage';
 import { SectionDetailPage } from '@/pages/sections/SectionDetailPage';
@@ -33,11 +35,12 @@ export const App: React.FC = () => {
           <Route path="/sections" element={<SectionsSearchPage />} />
           <Route path="/sections/:id" element={<SectionDetailPage />} />
           <Route path="/cases/:id" element={<CaseDetailPage />} />
+          <Route path="/citing" element={<CitingCasesPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/history" element={<HistoryPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

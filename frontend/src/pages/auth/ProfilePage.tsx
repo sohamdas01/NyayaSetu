@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Building2,
   History,
   LogOut,
   Mail,
@@ -13,7 +12,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Badge, Button, Card, EmptyState, PageHeader } from '@/components';
+import { formatDate } from '@/lib/format';
+import { Button, Card, EmptyState, PageHeader } from '@/components';
 
 export const ProfilePage: React.FC = () => {
   const { user, signOut } = useAuth();
@@ -63,10 +63,7 @@ export const ProfilePage: React.FC = () => {
               {initials || 'NS'}
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{user.name}</h2>
-                <Badge variant="brand">{user.role}</Badge>
-              </div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{user.name}</h2>
               <p className="text-sm text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{user.email}</span>
@@ -78,9 +75,9 @@ export const ProfilePage: React.FC = () => {
             variant="danger"
             size="sm"
             leftIcon={<LogOut className="h-3.5 w-3.5" />}
-            onClick={() => {
-              signOut();
-              navigate('/');
+            onClick={async () => {
+              await signOut();
+              navigate('/signin');
             }}
           >
             Sign Out
@@ -90,21 +87,11 @@ export const ProfilePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Affiliation</span>
-            </p>
-            <p className="font-medium text-slate-900 dark:text-slate-100">
-              {user.organization || 'Independent Practice'}
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Member Since</span>
             </p>
             <p className="font-medium text-slate-900 dark:text-slate-100">
-              {new Date(user.createdAt).toLocaleDateString()}
+              {formatDate(user.created_at)}
             </p>
           </div>
         </div>
