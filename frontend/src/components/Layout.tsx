@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
@@ -40,6 +40,15 @@ export const Layout: React.FC = () => {
   const { isDark, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Start every new page at the top (filters that only change ?query= keep their scroll).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  // The Results page shows the disclaimer inside the answer panel instead.
+  const showFooterDisclaimer = !pathname.startsWith('/results/');
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -91,20 +100,20 @@ export const Layout: React.FC = () => {
             {USE_MOCKS && (
               <span
                 title={t('layout.mockBadgeTitle')}
-                className="inline-flex items-center px-1.5 py-0.5 rounded border border-brass-400/60 bg-brass-500/20 text-brass-100 text-[10px] font-bold tracking-wider"
+                className="inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded border border-brass-400/60 bg-brass-500/20 text-brass-100 text-[10px] font-bold tracking-wider"
               >
                 {t('layout.mockBadge')}
               </span>
             )}
           </div>
 
-          <nav aria-label={t('layout.nav.label')} className="hidden lg:flex items-center gap-1">
+          <nav aria-label={t('layout.nav.label')} className="hidden min-[1100px]:flex items-center gap-1">
             {navItems.map(({ to, labelKey, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500 ${
+                  `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500 ${
                     isActive
                       ? 'bg-brand-800 dark:bg-slate-800 text-white'
                       : 'text-slate-200 hover:bg-brand-800/70 dark:hover:bg-slate-800/70 hover:text-white'
@@ -178,7 +187,7 @@ export const Layout: React.FC = () => {
                         onClick={async () => {
                           setUserMenuOpen(false);
                           await signOut();
-                          navigate('/');
+                          navigate('/signin');
                         }}
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                       >
@@ -213,7 +222,7 @@ export const Layout: React.FC = () => {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? t('layout.closeMenu') : t('layout.openMenu')}
-              className="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-brand-800 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500"
+              className="min-[1100px]:hidden p-2 rounded-lg text-slate-200 hover:bg-brand-800 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -223,7 +232,7 @@ export const Layout: React.FC = () => {
         {mobileOpen && (
           <nav
             aria-label={t('layout.nav.mobileLabel')}
-            className="lg:hidden border-t border-brand-800 dark:border-slate-800 bg-brand-900 dark:bg-slate-950 px-4 py-3 space-y-1"
+            className="min-[1100px]:hidden border-t border-brand-800 dark:border-slate-800 bg-brand-900 dark:bg-slate-950 px-4 py-3 space-y-1"
           >
             {navItems.map(({ to, labelKey, icon: Icon }) => (
               <NavLink
@@ -259,7 +268,7 @@ export const Layout: React.FC = () => {
                     onClick={async () => {
                       setMobileOpen(false);
                       await signOut();
-                      navigate('/');
+                      navigate('/signin');
                     }}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-300 hover:bg-rose-950/50 text-left"
                   >
@@ -296,10 +305,10 @@ export const Layout: React.FC = () => {
         <Outlet />
       </main>
 
-      {/* The footer disclaimer is the one disclaimer on every page, and it prints. */}
+      {/* One disclaimer per page: here in the footer (it prints), or in the Results answer panel. */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-3">
-          <Disclaimer dataAsOf={health?.data_as_of} compact />
+          {showFooterDisclaimer && <Disclaimer dataAsOf={health?.data_as_of} compact />}
           <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{t('layout.footerTagline')}</span>
             <div className="flex items-center gap-4">

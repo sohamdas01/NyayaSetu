@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { Citation, QueryResponse } from '@/types/api';
 import { formatSectionId } from '@/lib/sections';
-import { Badge, Button, Card } from '@/components';
+import { Badge, Button, Card, Disclaimer } from '@/components';
 
 interface AnswerPanelProps {
   data: QueryResponse;
@@ -199,6 +199,7 @@ export const AnswerPanel: React.FC<AnswerPanelProps> = ({ data }) => {
         </div>
       )}
 
+      <Disclaimer dataAsOf={data.data_as_of} />
     </Card>
   );
 };

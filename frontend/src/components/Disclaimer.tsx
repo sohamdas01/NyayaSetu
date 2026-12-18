@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
+import { formatDate } from '@/lib/format';
 
 export interface DisclaimerProps {
   dataAsOf?: string;
@@ -26,7 +27,7 @@ export const Disclaimer: React.FC<DisclaimerProps> = ({
       </div>
       {dataAsOf && (
         <span className="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
-          {t('disclaimer.dataAsOf', { date: dataAsOf })}
+          {t('disclaimer.dataAsOf', { date: formatDate(dataAsOf) })}
         </span>
       )}
     </div>

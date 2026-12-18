@@ -6,6 +6,7 @@ import type {
   CaseDetail,
   LoginRequest,
   MeResponse,
+  SimilarCase,
   SignupRequest,
   ErrorCode,
   HealthResponse,
@@ -23,7 +24,6 @@ import type {
 } from '@/types/api';
 import {
   BASE_MOCK_HEALTH,
-  BASE_MOCK_LOOKUP,
   BASE_MOCK_QUERY,
   BASE_MOCK_STATS,
   BASE_MOCK_TRANSCRIBE,
@@ -35,7 +35,7 @@ import {
   type MockFixtureKey,
 } from './mockData';
 import { OUTCOMES, type Outcome } from '@/lib/outcomes';
-import { findSectionRef, formatSectionId, parseSectionId } from '@/lib/sections';
+import { findSectionRef, formatSectionId, parseSectionId, sectionsMatch } from '@/lib/sections';
 import { clearSession, getStoredUser, getToken, notifyUnauthorized } from './session';
 
 export class ApiError extends Error {
@@ -147,7 +147,8 @@ const MOCK_QUERIES_STORAGE_KEY = 'nyayasetu_mock_queries';
 const INITIAL_QUERY_ENTRIES: Array<[string, QueryResponse]> = [
   // Stored results for the two items in contracts/mocks/history.json
   ['q_8f3a21', { ...MOCK_RESEARCH_FIXTURES.murder, query_id: 'q_8f3a21' }],
-  ['q_51c0d9', BASE_MOCK_LOOKUP],
+  // Built exactly like a fresh "What is IPC 420?" lookup.
+  ['q_51c0d9', buildMockLookup('q_51c0d9', resolveMockSection('IPC-420')!)],
 ];
 
 /** Mock history is kept per signed-in email, like the real per-user history. */
@@ -175,7 +176,7 @@ function saveMockHistory(items: HistoryItem[]) {
 }
 
 function loadMockQueries(): Map<string, QueryResponse> {
-  const map = new Map<string, QueryResponse>(INITIAL_QUERY_ENTRIES);
+  const map = new Map<string, QueryResponse>();
   try {
     const raw = localStorage.getItem(MOCK_QUERIES_STORAGE_KEY);
     if (raw) {
@@ -185,6 +186,8 @@ function loadMockQueries(): Map<string, QueryResponse> {
   } catch {
     // Ignore storage issues
   }
+  // Built-in results always win over copies saved by an older version.
+  INITIAL_QUERY_ENTRIES.forEach(([k, v]) => map.set(k, v));
   return map;
 }
 
@@ -226,15 +229,17 @@ function detectMockLookup(text: string): SectionDetail | undefined {
   return ref ? resolveMockSection(ref) : undefined;
 }
 
+const FIXTURE_KEYWORDS: Array<[MockFixtureKey, RegExp]> = [
+  ['dowry', /dowry|dahej|304\s*-?\s*b\b|498\s*-?\s*a\b|bns[\s-]*8[056]\b|in-laws|matrimonial/],
+  ['theft', /theft|thief|burglar|house-?break|broke into|break into|stole|stolen|\b380\b|\b457\b|bns[\s-]*305\b|331\s*\(4\)/],
+  ['cheating', /cheat|fraud|forg|deceiv|\b42\d\b|\b46[78]\b|\b471\b|318\s*\(4\)|title deed|advance (money|payment)/],
+  ['murder', /murder|kill|knife|stab|homicide|\b30[247]\b|103\s*\(1\)|weapon|attack|assault|died|death/],
+];
+
+/** Example fixture whose keywords match, or a neutral sample answer. */
 function pickMockFixture(text: string): MockFixtureKey {
   const t = text.toLowerCase();
-  if (/dowry|dahej|304\s*-?\s*b\b|498\s*-?\s*a\b|bns[\s-]*8[056]\b|in-laws|matrimonial/.test(t)) {
-    return 'dowry';
-  }
-  if (/cheat|fraud|forg|deceiv|\b420\b|318\s*\(4\)|title deed|advance (money|payment)/.test(t)) {
-    return 'cheating';
-  }
-  return 'murder';
+  return FIXTURE_KEYWORDS.find(([, pattern]) => pattern.test(t))?.[0] ?? 'sample';
 }
 
 function buildMockLookup(queryId: string, section: SectionDetail): QueryResponse {
@@ -367,23 +372,22 @@ export async function uploadFile(file: File): Promise<UploadResponse> {
       );
     }
 
+    // Page counts follow the length of the text returned (about 3,000 characters a page).
+    const pagesFor = (text: string) => Math.max(1, Math.ceil(text.length / 3000));
+
     if (ext === 'txt') {
       const rawText = await file.text();
       const cleaned = rawText.replace(/\s+/g, ' ').trim();
       const truncated = cleaned.length > 20000;
-      return {
-        filename: file.name,
-        file_type: 'txt',
-        pages: 1,
-        text: truncated ? cleaned.slice(0, 20000) : cleaned,
-        truncated,
-      };
+      const text = truncated ? cleaned.slice(0, 20000) : cleaned;
+      return { filename: file.name, file_type: 'txt', pages: pagesFor(text), text, truncated };
     }
 
     return {
       ...BASE_MOCK_UPLOAD,
       filename: file.name,
       file_type: ext,
+      pages: pagesFor(BASE_MOCK_UPLOAD.text),
     };
   }
 
@@ -779,4 +783,59 @@ export async function logout(): Promise<void> {
   } catch (err) {
     throw toApiError(err);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Judgments citing a section
+// ---------------------------------------------------------------------------
+
+export interface CitingCasesResult {
+  /** The requested sections plus their mapped equivalents, e.g. IPC-302 and BNS-103(1). */
+  sections: string[];
+  cases: SimilarCase[];
+}
+
+/**
+ * Judgments whose cited sections include any of `sectionIds` or their mapped
+ * equivalents. There is no contract endpoint that lists cases by section, so
+ * outside mock mode this asks /api/query for the closest judgments and keeps
+ * only those that cite one of the sections; the answer text is not used.
+ */
+export async function getCitingCases(sectionIds: string[]): Promise<CitingCasesResult> {
+  const expanded: string[] = [...sectionIds];
+  for (const id of sectionIds) {
+    try {
+      const detail = await getSection(id);
+      expanded.push(detail.section_id, ...detail.equivalents.map((eq) => eq.section_id));
+    } catch (err) {
+      if (!isNotFoundError(err)) throw err;
+    }
+  }
+  const sections = expanded.filter(
+    (id, idx) => expanded.findIndex((other) => other.toLowerCase() === id.toLowerCase()) === idx,
+  );
+  const cites = (caseSections: string[]) =>
+    caseSections.some((cs) => sections.some((id) => sectionsMatch(cs, id)));
+
+  if (USE_MOCKS) {
+    const cases = Object.values(MOCK_CASES_CATALOG)
+      .filter((c) => cites(c.sections))
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((c) => ({
+        case_id: c.case_id,
+        title: c.title,
+        year: c.year,
+        outcome: c.outcome,
+        score: 1,
+        snippet: c.paragraphs[0]?.text ?? '',
+        sections: c.sections,
+      }));
+    return { sections, cases };
+  }
+
+  const res = await postQuery({
+    query: `Find judgments citing ${sections.map(formatSectionId).join(' or ')}`,
+    top_k_cases: 10,
+  });
+  return { sections, cases: res.similar_cases.filter((c) => cites(c.sections)) };
 }

@@ -125,6 +125,10 @@
         "label": "Property cheating",
         "text": "My client was arrested for cheating in a property sale where advance consideration was taken on a forged title deed."
       },
+      "theft": {
+        "label": "House-breaking theft",
+        "text": "The accused broke into a locked house at night while the family was away and stole jewellery and cash."
+      },
       "lookup": {
         "label": "What is IPC 420?",
         "text": "What is IPC 420?"
@@ -207,6 +211,10 @@
     "sectionChip": {
       "to": "to",
       "otherAct": "May be another Act's section"
+    },
+    "mapping": {
+      "title": "Section mapping",
+      "none": "No mapped equivalent in the other code."
     }
   }
 }

@@ -53,13 +53,13 @@ export const CaseDetailPage: React.FC = () => {
         onRetry={() => refetch()}
         notFound={
           <>
-            <PageHeader title="Judgment Detail" backTo={{ label: 'Back to Search', path: '/search' }} />
+            <PageHeader title="Judgment Detail" backTo={{ label: 'Back', path: '/search', preferHistory: true }} />
             {notFound}
           </>
         }
         loading={
           <>
-            <PageHeader title="Loading judgment…" backTo={{ label: 'Back to Search', path: '/search' }} />
+            <PageHeader title="Loading judgment…" backTo={{ label: 'Back', path: '/search', preferHistory: true }} />
             <CardSkeleton />
             <CardSkeleton />
           </>
@@ -80,7 +80,7 @@ const CaseBody: React.FC<{ data: CaseDetail; highlightFragment: string }> = ({
       <PageHeader
         title={data.title}
         subtitle={`Supreme Court of India · ${data.case_id}`}
-        backTo={{ label: 'Back to Search', path: '/search' }}
+        backTo={{ label: 'Back', path: '/search', preferHistory: true }}
         actions={
           data.source_url ? (
             <a href={data.source_url} target="_blank" rel="noopener noreferrer">

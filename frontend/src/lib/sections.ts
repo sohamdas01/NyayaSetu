@@ -36,6 +36,24 @@ export function findSectionRef(text: string): string | null {
   return match ? toCanonical(match[1], match[2], match[3] ?? '') : null;
 }
 
+/** Every section reference in free text, as canonical IDs, without duplicates. */
+export function findAllSectionRefs(text: string): string[] {
+  const ids = Array.from(text.matchAll(new RegExp(SECTION_REF.source, 'gi')), (m) =>
+    toCanonical(m[1], m[2], m[3] ?? ''),
+  );
+  return Array.from(new Set(ids));
+}
+
+/**
+ * True when two section IDs name the same provision. A bare section matches
+ * its subsections: "BNS-103" matches "BNS-103(1)".
+ */
+export function sectionsMatch(a: string, b: string): boolean {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  return x === y || x.startsWith(`${y}(`) || y.startsWith(`${x}(`);
+}
+
 /**
  * Parse input that should be a single section ID ("IPC 302", "IPC-302",
  * "ipc302", "bns 103(1)"). Returns the canonical ID, or null if the input is
@@ -60,4 +78,9 @@ export function formatSectionId(id: string): string {
 /** The contract sends "repealed" or e.g. "repealed (replaced by BNS from 1 July 2024)". */
 export function isRepealedStatus(status: string): boolean {
   return status.trim().toLowerCase().startsWith('repealed');
+}
+
+/** IPC, CrPC and IEA were repealed on 1 July 2024; use when no status was returned. */
+export function isRepealedLaw(sectionId: string): boolean {
+  return /^(ipc|crpc|iea)-/i.test(sectionId);
 }

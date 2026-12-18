@@ -17,6 +17,70 @@ import { Button, Card, EmptyState, PageHeader, RequestState, Skeleton } from '@/
 import { OUTCOMES } from '@/lib/outcomes';
 import { formatSectionId, parseSectionId } from '@/lib/sections';
 
+const MIN_YEAR = 1950;
+const MAX_YEAR = 2030;
+const YEAR_MESSAGE = `Enter a year between ${MIN_YEAR} and ${MAX_YEAR}`;
+
+function isValidYear(value: string): boolean {
+  return /^\d{4}$/.test(value.trim()) && Number(value) >= MIN_YEAR && Number(value) <= MAX_YEAR;
+}
+
+/** Year from the URL, or the default when it is missing or out of range. */
+function yearParam(value: string | null, fallback: number): number {
+  return value && isValidYear(value) ? Number(value) : fallback;
+}
+
+interface YearInputProps {
+  id: string;
+  label: string;
+  value: number;
+  /** Also describe the "start after end" warning when it is shown. */
+  rangeErrorId?: string;
+  onCommit: (year: string) => void;
+}
+
+/** Keeps what the user types locally and only applies valid years to the filter. */
+const YearInput: React.FC<YearInputProps> = ({ id, label, value, rangeErrorId, onCommit }) => {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+
+  const invalid = !isValidYear(text);
+  const errorId = `${id}-error`;
+  const describedBy = [invalid ? errorId : null, rangeErrorId ?? null].filter(Boolean).join(' ');
+
+  return (
+    <div>
+      <label htmlFor={id} className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={MIN_YEAR}
+        max={MAX_YEAR}
+        value={text}
+        aria-invalid={invalid || Boolean(rangeErrorId)}
+        aria-describedby={describedBy || undefined}
+        onChange={(e) => {
+          setText(e.target.value);
+          if (isValidYear(e.target.value)) onCommit(e.target.value.trim());
+        }}
+        className={`w-full rounded-lg border bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${
+          invalid
+            ? 'border-rose-400 dark:border-rose-700 focus:ring-rose-500/20'
+            : 'border-slate-300 dark:border-slate-700 focus:border-brand-600 focus:ring-brand-500/20'
+        }`}
+      />
+      {invalid && (
+        <p id={errorId} className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+          {YEAR_MESSAGE}
+        </p>
+      )}
+    </div>
+  );
+};
+
 /** "IPC 302", "ipc302" and "IPC-302" all filter by IPC-302. */
 function toSectionFilter(raw: string): string {
   return parseSectionId(raw) ?? raw.trim();
@@ -27,8 +91,8 @@ export const StatsPage: React.FC = () => {
   const { isDark } = useTheme();
 
   const section = searchParams.get('section') || '';
-  const yearFrom = Number(searchParams.get('year_from') || 2023);
-  const yearTo = Number(searchParams.get('year_to') || 2025);
+  const yearFrom = yearParam(searchParams.get('year_from'), 2023);
+  const yearTo = yearParam(searchParams.get('year_to'), 2025);
   const outcome = searchParams.get('outcome') || '';
 
   const yearRangeInvalid = yearFrom > yearTo;
@@ -79,6 +143,9 @@ export const StatsPage: React.FC = () => {
     queryFn: () => getStats({ ...baseParams, group_by: 'section' }),
     enabled: !yearRangeInvalid,
   });
+
+  // Highest count first, whatever order the API returns.
+  const topSectionRows = [...(sectionStats.data?.rows ?? [])].sort((a, b) => b.count - a.count);
 
   const isLoading = yearStats.isLoading || outcomeStats.isLoading || sectionStats.isLoading;
   const anyError = yearStats.error || outcomeStats.error || sectionStats.error;
@@ -173,45 +240,21 @@ export const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div>
-            <label
-              htmlFor="stats-year-from"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-            >
-              Year from
-            </label>
-            <input
-              id="stats-year-from"
-              type="number"
-              min={1950}
-              max={2030}
-              value={yearFrom}
-              aria-invalid={yearRangeInvalid}
-              aria-describedby={yearRangeInvalid ? 'stats-year-error' : undefined}
-              onChange={(e) => updateFilter({ year_from: e.target.value || '2023' })}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
+          <YearInput
+            id="stats-year-from"
+            label="Year from"
+            value={yearFrom}
+            rangeErrorId={yearRangeInvalid ? 'stats-year-error' : undefined}
+            onCommit={(year) => updateFilter({ year_from: year })}
+          />
 
-          <div>
-            <label
-              htmlFor="stats-year-to"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-            >
-              Year to
-            </label>
-            <input
-              id="stats-year-to"
-              type="number"
-              min={1950}
-              max={2030}
-              value={yearTo}
-              aria-invalid={yearRangeInvalid}
-              aria-describedby={yearRangeInvalid ? 'stats-year-error' : undefined}
-              onChange={(e) => updateFilter({ year_to: e.target.value || '2025' })}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
+          <YearInput
+            id="stats-year-to"
+            label="Year to"
+            value={yearTo}
+            rangeErrorId={yearRangeInvalid ? 'stats-year-error' : undefined}
+            onCommit={(year) => updateFilter({ year_to: year })}
+          />
 
           <div>
             <label
@@ -333,21 +376,28 @@ export const StatsPage: React.FC = () => {
                   </h2>
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={outcomeStats.data?.rows ?? []} margin={{ top: 8, right: 8, bottom: 20, left: 8 }}>
+                      <BarChart
+                        data={outcomeStats.data?.rows ?? []}
+                        layout="vertical"
+                        margin={{ top: 8, right: 16, bottom: 20, left: 24 }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                         <XAxis
-                          dataKey="label"
-                          interval={0}
-                          tick={{ fontSize: 10, fill: tickFill }}
-                          label={{ value: 'Outcome', position: 'insideBottom', offset: -12, ...axisLabel }}
-                        />
-                        <YAxis
+                          type="number"
                           allowDecimals={false}
                           tick={{ fontSize: 12, fill: tickFill }}
-                          label={{ value: 'Judgments', angle: -90, position: 'insideLeft', ...axisLabel }}
+                          label={{ value: 'Judgments', position: 'insideBottom', offset: -12, ...axisLabel }}
+                        />
+                        <YAxis
+                          type="category"
+                          dataKey="label"
+                          width={112}
+                          interval={0}
+                          tick={{ fontSize: 11, fill: tickFill }}
+                          label={{ value: 'Outcome', angle: -90, position: 'insideLeft', offset: -16, ...axisLabel }}
                         />
                         <Tooltip contentStyle={tooltipStyle} />
-                        <Bar dataKey="count" name="Judgments" fill="#C58A32" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="count" name="Judgments" fill="#C58A32" radius={[0, 6, 6, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -365,7 +415,7 @@ export const StatsPage: React.FC = () => {
                   <div className="h-80 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
-                        data={sectionStats.data?.rows ?? []}
+                        data={topSectionRows}
                         layout="vertical"
                         margin={{ top: 8, left: 24, right: 20, bottom: 20 }}
                       >

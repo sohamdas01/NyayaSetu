@@ -8,9 +8,11 @@ import { Badge, Card, OutcomeBadge } from '@/components';
 
 interface CaseCardProps {
   item: SimilarCase;
+  /** Hide the "% match" score, e.g. in a list of judgments citing a section. */
+  showScore?: boolean;
 }
 
-export const CaseCard: React.FC<CaseCardProps> = ({ item }) => {
+export const CaseCard: React.FC<CaseCardProps> = ({ item, showScore = true }) => {
   const { t } = useTranslation();
   const matchPct = Math.round(Math.max(0, Math.min(1, item.score)) * 100);
 
@@ -35,9 +37,11 @@ export const CaseCard: React.FC<CaseCardProps> = ({ item }) => {
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <OutcomeBadge outcome={item.outcome} />
-          <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-            {t('results.match', { pct: matchPct })}
-          </span>
+          {showScore && (
+            <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+              {t('results.match', { pct: matchPct })}
+            </span>
+          )}
         </div>
       </div>
 

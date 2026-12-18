@@ -77,7 +77,7 @@ export const ProfilePage: React.FC = () => {
             leftIcon={<LogOut className="h-3.5 w-3.5" />}
             onClick={async () => {
               await signOut();
-              navigate('/');
+              navigate('/signin');
             }}
           >
             Sign Out

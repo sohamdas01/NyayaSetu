@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Database, Gauge, Layers, Loader2, XCircle } from 'lucide-react';
 import { getHealth, USE_MOCKS } from '@/api/client';
 import { Badge, Card, PageHeader } from '@/components';
+import { formatDate } from '@/lib/format';
 
 interface EvalResult {
   task: string;
@@ -121,7 +122,7 @@ export const AboutPage: React.FC = () => {
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {apiOk && health
-                ? `${health.judgments_indexed.toLocaleString('en-IN')} judgments indexed · data as of ${health.data_as_of}`
+                ? `${health.judgments_indexed.toLocaleString('en-IN')} judgments indexed · data as of ${formatDate(health.data_as_of)}`
                 : isPending
                   ? 'Contacting /api/health…'
                   : 'The service did not respond to /api/health.'}

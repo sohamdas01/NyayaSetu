@@ -7,6 +7,7 @@ import { getSavedQuery } from '@/api/client';
 import { Badge, Button, EmptyState, PageHeader, RequestState } from '@/components';
 import { AnswerPanel } from './AnswerPanel';
 import { CaseCard } from './CaseCard';
+import { LookupMappingCard } from './LookupMappingCard';
 import { PossibleSectionsPanel } from './PossibleSectionsPanel';
 import { ResearchLoadingState } from './ResearchLoadingState';
 import type { QueryResponse } from '@/types/api';
@@ -100,7 +101,11 @@ export const ResultsPage: React.FC = () => {
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <PossibleSectionsPanel sections={data.possible_sections} />
+                {data.route === 'lookup' ? (
+                  <LookupMappingCard data={data} />
+                ) : (
+                  <PossibleSectionsPanel sections={data.possible_sections} />
+                )}
 
                 {/* A quick lookup answers from the statute alone, so it may have no cases. */}
                 {(data.route === 'research' || data.similar_cases.length > 0) && (

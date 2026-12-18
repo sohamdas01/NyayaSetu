@@ -6,9 +6,10 @@ import { FileText, Loader2, Mic, Search, Sparkles, Square, Upload, X } from 'luc
 import { ApiError, postQuery, transcribeAudio, uploadFile } from '@/api/client';
 import { Button, Card, ErrorBanner, PageHeader } from '@/components';
 import { ResearchLoadingState } from '@/pages/results/ResearchLoadingState';
+import { findAllSectionRefs } from '@/lib/sections';
 import type { UploadResponse } from '@/types/api';
 
-const EXAMPLE_KEYS = ['murder', 'dowry', 'cheating', 'lookup'] as const;
+const EXAMPLE_KEYS = ['murder', 'dowry', 'cheating', 'theft', 'lookup'] as const;
 
 const MIN_QUERY_CHARS = 10;
 const MAX_QUERY_CHARS = 5000;
@@ -243,7 +244,14 @@ export const SearchPage: React.FC = () => {
       textareaRef.current?.focus();
       return;
     }
-    queryMutation.mutate(queryText.trim());
+    // "Find judgments citing IPC 302" lists the citing judgments directly, with no answer.
+    const trimmed = queryText.trim();
+    const citedIds = /\bciting\b/i.test(trimmed) ? findAllSectionRefs(trimmed) : [];
+    if (citedIds.length > 0) {
+      navigate(`/citing?sections=${encodeURIComponent(citedIds.join(','))}`);
+      return;
+    }
+    queryMutation.mutate(trimmed);
   };
 
   if (queryMutation.isPending) {

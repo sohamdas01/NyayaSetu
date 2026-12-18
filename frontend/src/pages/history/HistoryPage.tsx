@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, Search, Trash2 } from 'lucide-react';
@@ -14,6 +14,14 @@ import {
   PageHeader,
   RequestState,
 } from '@/components';
+import type { HistoryItem, HistoryResponse } from '@/types/api';
+
+/** How long a deleted row can be restored with Undo. */
+const UNDO_MS = 5000;
+
+function shorten(text: string, max = 80): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
 
 export const HistoryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -26,12 +34,67 @@ export const HistoryPage: React.FC = () => {
 
   const deleteMutation = useMutation({
     mutationFn: deleteHistoryItem,
-    onSuccess: () => {
+    // Remove the row from the cache right away; refetch to restore it on failure.
+    onMutate: (queryId: string) => {
+      queryClient.setQueryData<HistoryResponse>(['history'], (old) =>
+        old ? { items: old.items.filter((i) => i.query_id !== queryId) } : old,
+      );
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['history'] });
     },
   });
 
-  const items = data?.items ?? [];
+  // A deleted row is hidden at once, and only deleted on the server once the
+  // Undo window has passed.
+  const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
+  const pendingRef = useRef<HistoryItem | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const clearTimer = () => {
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const commitPending = () => {
+    clearTimer();
+    const item = pendingRef.current;
+    pendingRef.current = null;
+    setPendingDelete(null);
+    if (item) deleteMutation.mutate(item.query_id);
+  };
+
+  const requestDelete = (item: HistoryItem) => {
+    if (pendingRef.current) commitPending(); // a second delete confirms the first
+    pendingRef.current = item;
+    setPendingDelete(item);
+    timerRef.current = window.setTimeout(commitPending, UNDO_MS);
+  };
+
+  const undoDelete = () => {
+    clearTimer();
+    pendingRef.current = null;
+    setPendingDelete(null);
+  };
+
+  // Leaving the page confirms a pending delete instead of dropping it.
+  useEffect(
+    () => () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      const item = pendingRef.current;
+      pendingRef.current = null;
+      if (item) {
+        deleteHistoryItem(item.query_id)
+          .catch(() => undefined)
+          .finally(() => queryClient.invalidateQueries({ queryKey: ['history'] }));
+      }
+    },
+    [queryClient],
+  );
+
+  const items = (data?.items ?? []).filter((i) => i.query_id !== pendingDelete?.query_id);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -105,11 +168,9 @@ export const HistoryPage: React.FC = () => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label={`Delete query ${item.query_id}`}
-                    loading={
-                      deleteMutation.isPending && deleteMutation.variables === item.query_id
-                    }
-                    onClick={() => deleteMutation.mutate(item.query_id)}
+                    aria-label={`Delete query: ${shorten(item.query)}`}
+                    title="Delete"
+                    onClick={() => requestDelete(item)}
                     className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -120,6 +181,23 @@ export const HistoryPage: React.FC = () => {
           )
         }
       </RequestState>
+
+      {pendingDelete && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 max-w-[calc(100%-2rem)] rounded-xl bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 shadow-xl text-sm"
+        >
+          <span className="truncate">Query deleted.</span>
+          <button
+            type="button"
+            onClick={undoDelete}
+            className="shrink-0 font-semibold text-brass-300 hover:text-brass-200 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-400 rounded"
+          >
+            Undo
+          </button>
+        </div>
+      )}
     </div>
   );
 };

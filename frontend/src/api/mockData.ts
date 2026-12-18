@@ -1,7 +1,6 @@
 import mockCase from '@mocks/case.json';
 import mockHealth from '@mocks/health.json';
 import mockHistory from '@mocks/history.json';
-import mockLookup from '@mocks/query_lookup.json';
 import mockQuery from '@mocks/query_research.json';
 import mockSection from '@mocks/section.json';
 import mockStats from '@mocks/stats.json';
@@ -29,14 +28,17 @@ export const BASE_MOCK_STATS: StatsResponse = {
   filters: { ...mockStats.filters, outcome: mockStats.filters.outcome ?? undefined },
 };
 
+// Role labels for the four paragraphs of contracts/mocks/case.json.
+const CONTRACT_CASE_ROLES = ['Background', 'Facts', 'Evidence', 'Conclusion'];
+
 const CONTRACT_MOCK_CASE: CaseDetail = {
   ...mockCase,
   source_url: mockCase.source_url ?? '',
-  paragraphs: mockCase.paragraphs.map((p) => ({ ...p, role: null })),
+  paragraphs: mockCase.paragraphs.map((p, idx) => ({ ...p, role: CONTRACT_CASE_ROLES[idx] ?? null })),
 };
 export const BASE_MOCK_HEALTH = mockHealth as HealthResponse;
 
-export const MOCK_SECTIONS_CATALOG: SectionDetail[] = [
+const BASE_SECTIONS: SectionDetail[] = [
   mockSection as SectionDetail,
   {
     section_id: 'BNS-103(1)',
@@ -324,6 +326,98 @@ export const MOCK_SECTIONS_CATALOG: SectionDetail[] = [
   },
 ];
 
+interface SectionText {
+  id: string;
+  title: string;
+  text: string;
+}
+
+/** A repealed section and its replacement, each listing the other as its equivalent. */
+function mappedPair(old: SectionText, next: SectionText, note: string): SectionDetail[] {
+  const entry = (sec: SectionText, other: SectionText, status: string, eqNote: string): SectionDetail => {
+    const dash = sec.id.indexOf('-');
+    return {
+      section_id: sec.id,
+      law: sec.id.slice(0, dash),
+      number: sec.id.slice(dash + 1),
+      title: sec.title,
+      text: sec.text,
+      status,
+      equivalents: [{ section_id: other.id, title: other.title, note: eqNote }],
+    };
+  };
+  return [
+    entry(old, next, 'repealed', note),
+    entry(next, old, 'in_force', 'Corresponding repealed provision'),
+  ];
+}
+
+const THEFT_IN_DWELLING =
+  'Whoever commits theft in any building, tent or vessel, which building, tent or vessel is used as a human dwelling, or used for the custody of property, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.';
+const FORGERY_VALUABLE_SECURITY =
+  'Whoever forges a document which purports to be a valuable security or a will, or an authority to adopt a son, or which purports to give authority to any person to make or transfer any valuable security, or to receive the principal, interest or dividends thereon, or to receive or deliver any money, movable property, or valuable security, or any document purporting to be an acquittance or receipt acknowledging the payment of money, or an acquittance or receipt for the delivery of any movable property or valuable security, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.';
+const FORGERY_FOR_CHEATING =
+  'Whoever commits forgery, intending that the document or electronic record forged shall be used for the purpose of cheating, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.';
+const USING_FORGED_DOCUMENT =
+  'Whoever fraudulently or dishonestly uses as genuine any document or electronic record which he knows or has reason to believe to be a forged document or electronic record, shall be punished in the same manner as if he had forged such document or electronic record.';
+
+export const MOCK_SECTIONS_CATALOG: SectionDetail[] = [
+  ...BASE_SECTIONS,
+  // Theft and house-breaking
+  ...mappedPair(
+    { id: 'IPC-380', title: 'Theft in dwelling house, etc.', text: THEFT_IN_DWELLING },
+    {
+      id: 'BNS-305',
+      title: 'Theft in a dwelling house, or means of transportation or place of worship, etc.',
+      text: 'Whoever commits theft— (a) in any building, tent or vessel used as a human dwelling or used for the custody of property; or (b) of any means of transport used for the transport of goods or passengers; or (c) of any article or goods from any means of transport used for the transport of goods or passengers; or (d) of idol or icon in any place of worship; or (e) of any property of the Government or of a local authority, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.',
+    },
+    'Extended to transport, places of worship and Government property',
+  ),
+  ...mappedPair(
+    {
+      id: 'IPC-457',
+      title: 'Lurking house-trespass or house-breaking by night in order to commit offence punishable with imprisonment',
+      text: 'Whoever commits lurking house-trespass by night, or house-breaking by night, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to fourteen years.',
+    },
+    {
+      id: 'BNS-331(4)',
+      title: 'Lurking house-trespass or house-breaking after sunset and before sunrise to commit offence punishable with imprisonment',
+      text: 'Whoever commits lurking house-trespass after sunset and before sunrise or house-breaking after sunset and before sunrise, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to ten years.',
+    },
+    '"By night" now reads "after sunset and before sunrise"',
+  ),
+  // Forgery
+  ...mappedPair(
+    { id: 'IPC-467', title: 'Forgery of valuable security, will, etc.', text: FORGERY_VALUABLE_SECURITY },
+    { id: 'BNS-338', title: 'Forgery of valuable security, will, etc.', text: FORGERY_VALUABLE_SECURITY },
+    'Same offence; renumbered as BNS 338',
+  ),
+  ...mappedPair(
+    { id: 'IPC-468', title: 'Forgery for purpose of cheating', text: FORGERY_FOR_CHEATING },
+    { id: 'BNS-336(3)', title: 'Forgery for purpose of cheating', text: FORGERY_FOR_CHEATING },
+    'Same offence; now BNS 336(3)',
+  ),
+  ...mappedPair(
+    { id: 'IPC-471', title: 'Using as genuine a forged document or electronic record', text: USING_FORGED_DOCUMENT },
+    { id: 'BNS-340(2)', title: 'Using as genuine a forged document or electronic record', text: USING_FORGED_DOCUMENT },
+    'Same offence; now BNS 340(2)',
+  ),
+  // Anticipatory bail (extracts of sub-section 1)
+  ...mappedPair(
+    {
+      id: 'CrPC-438',
+      title: 'Direction for grant of bail to person apprehending arrest',
+      text: '(1) Where any person has reason to believe that he may be arrested on accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section that in the event of such arrest he shall be released on bail … (extract)',
+    },
+    {
+      id: 'BNSS-482',
+      title: 'Direction for grant of bail to person apprehending arrest',
+      text: '(1) Where any person has reason to believe that he may be arrested on an accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section that in the event of such arrest, he shall be released on bail. … (extract)',
+    },
+    'Anticipatory bail; now BNSS 482',
+  ),
+];
+
 // ---------------------------------------------------------------------------
 // Sample judgments. Every party name is fictional and ends in "(Sample)"; the
 // facts are invented for demos and do not describe real cases.
@@ -445,7 +539,7 @@ const SAMPLE_CASES: CaseDetail[] = [
     title: 'Appellant K v. State (Sample)',
     date: '2025-03-04',
     outcome: 'Appeal dismissed',
-    sections: ['IPC-420', 'BNS-318(4)'],
+    sections: ['IPC-420', 'IPC-468', 'IPC-471', 'BNS-318(4)', 'BNS-336(3)', 'BNS-340(2)'],
     paragraphs: [
       ['Facts', 'The accused accepted an advance for the sale of a plot after showing the buyer a title deed that was later found to be forged.'],
       ['Issue', 'Whether a dishonest intention existed when the advance was taken.'],
@@ -476,6 +570,32 @@ const SAMPLE_CASES: CaseDetail[] = [
       ['Conclusion', 'The complainant has been repaid in full and does not wish to proceed. The appeal is disposed of.'],
     ],
   }),
+
+  // House-breaking theft fixture
+  sampleCase({
+    case_id: 'SC-2024-1187',
+    title: 'Appellant N v. State (Sample)',
+    date: '2024-08-21',
+    outcome: 'Appeal dismissed',
+    sections: ['IPC-380', 'IPC-457', 'BNS-305', 'BNS-331(4)'],
+    paragraphs: [
+      ['Facts', 'The accused broke the lock of a house at night while the family was away and removed jewellery and cash.'],
+      ['Issue', 'Whether recovery of the jewellery at the instance of the accused, with no eyewitness, proves the offences.'],
+      ['Conclusion', 'The recovery was promptly made, the articles were identified, and no explanation was offered. The appeal is dismissed.'],
+    ],
+  }),
+  sampleCase({
+    case_id: 'SC-2022-0941',
+    title: 'Appellant P v. State (Sample)',
+    date: '2022-02-10',
+    outcome: 'Partly allowed',
+    sections: ['IPC-380', 'IPC-457', 'BNS-305', 'BNS-331(4)'],
+    paragraphs: [
+      ['Facts', 'Articles stolen from a dwelling house were recovered from the appellant a week after the theft.'],
+      ['Issue', 'Whether the prosecution proved that the house was entered at night.'],
+      ['Conclusion', 'There is no evidence of the time of entry. The conviction for theft in a dwelling house is upheld, the conviction for house-breaking by night is set aside, and the appeal is partly allowed.'],
+    ],
+  }),
 ];
 
 export const MOCK_CASES_CATALOG: Record<string, CaseDetail> = Object.fromEntries(
@@ -489,7 +609,7 @@ export const INITIAL_MOCK_HISTORY: HistoryItem[] = (mockHistory as { items: Hist
 // Every case they mention is in MOCK_CASES_CATALOG; titles come from there.
 // ---------------------------------------------------------------------------
 
-export type MockFixtureKey = 'murder' | 'dowry' | 'cheating';
+export type MockFixtureKey = 'murder' | 'dowry' | 'cheating' | 'theft' | 'sample';
 
 function caseRef(caseId: string, score: number, snippet: string): SimilarCase {
   const c = MOCK_CASES_CATALOG[caseId];
@@ -563,7 +683,7 @@ const CHEATING_FIXTURE: QueryResponse = {
   query_id: 'q_fixture_cheating',
   route: 'research',
   answer:
-    'Taking an advance on the strength of a forged title deed may be cheating and dishonestly inducing delivery of property under BNS 318(4), formerly IPC 420 [S1]. The key question is whether there was a dishonest intention when the promise was made; a later failure to complete the sale is, on its own, a civil dispute [C1]. Where a forged deed was knowingly used to obtain the advance, the court upheld the conviction [C2].',
+    'Taking an advance on the strength of a forged title deed may be cheating and dishonestly inducing delivery of property under BNS 318(4), formerly IPC 420 [S1]. The key question is whether there was a dishonest intention when the promise was made; a later failure to complete the sale is, on its own, a civil dispute [C1]. Forging the deed for cheating and using it as genuine may also attract BNS 336(3) and BNS 340(2), formerly IPC 468 and 471 [S2]. Where a forged deed was knowingly used to obtain the advance, the court upheld the conviction [C2].',
   citations: [
     {
       ref: 'S1',
@@ -572,6 +692,7 @@ const CHEATING_FIXTURE: QueryResponse = {
       title: 'Cheating and dishonestly inducing delivery of property',
       verified: true,
     },
+    { ref: 'S2', type: 'section', id: 'BNS-336(3)', title: 'Forgery for purpose of cheating', verified: true },
     { ref: 'C1', type: 'case', id: 'SC-2023-1920', title: MOCK_CASES_CATALOG['SC-2023-1920'].title, verified: true },
     { ref: 'C2', type: 'case', id: 'SC-2025-0319', title: MOCK_CASES_CATALOG['SC-2025-0319'].title, verified: true },
   ],
@@ -588,6 +709,15 @@ const CHEATING_FIXTURE: QueryResponse = {
       score: 0.93,
       above_threshold: true,
     },
+    { ipc: 'IPC-468', bns: 'BNS-336(3)', title: 'Forgery for purpose of cheating', score: 0.78, above_threshold: true },
+    {
+      ipc: 'IPC-471',
+      bns: 'BNS-340(2)',
+      title: 'Using as genuine a forged document or electronic record',
+      score: 0.72,
+      above_threshold: true,
+    },
+    { ipc: 'IPC-467', bns: 'BNS-338', title: 'Forgery of valuable security, will, etc.', score: 0.46, above_threshold: false },
     {
       ipc: 'IPC-34',
       bns: 'BNS-3(5)',
@@ -602,11 +732,66 @@ const CHEATING_FIXTURE: QueryResponse = {
   latency_ms: 3600,
 };
 
+const THEFT_FIXTURE: QueryResponse = {
+  query_id: 'q_fixture_theft',
+  route: 'research',
+  answer:
+    'Breaking into a house at night and stealing from it may be theft in a dwelling house under BNS 305, formerly IPC 380 [S1], and house-breaking after sunset to commit an offence under BNS 331(4), formerly IPC 457 [S2]. In a similar case the Supreme Court upheld both convictions where the stolen jewellery was recovered at the instance of the accused [C1]. In another, it upheld the theft conviction but set aside the night-time house-breaking conviction because the time of entry was not proved [C2].',
+  citations: [
+    {
+      ref: 'S1',
+      type: 'section',
+      id: 'BNS-305',
+      title: 'Theft in a dwelling house, or means of transportation or place of worship, etc.',
+      verified: true,
+    },
+    {
+      ref: 'S2',
+      type: 'section',
+      id: 'BNS-331(4)',
+      title: 'Lurking house-trespass or house-breaking after sunset and before sunrise to commit offence punishable with imprisonment',
+      verified: true,
+    },
+    { ref: 'C1', type: 'case', id: 'SC-2024-1187', title: MOCK_CASES_CATALOG['SC-2024-1187'].title, verified: true },
+    { ref: 'C2', type: 'case', id: 'SC-2022-0941', title: MOCK_CASES_CATALOG['SC-2022-0941'].title, verified: true },
+  ],
+  similar_cases: [
+    caseRef('SC-2024-1187', 0.81, 'The accused broke the lock of a house at night while the family was away and removed jewellery and cash...'),
+    caseRef('SC-2022-0941', 0.73, 'Articles stolen from a dwelling house were recovered from the appellant a week later. Whether the entry was at night...'),
+  ],
+  possible_sections: [
+    { ipc: 'IPC-380', bns: 'BNS-305', title: 'Theft in dwelling house, etc.', score: 0.9, above_threshold: true },
+    {
+      ipc: 'IPC-457',
+      bns: 'BNS-331(4)',
+      title: 'House-breaking by night in order to commit offence punishable with imprisonment',
+      score: 0.82,
+      above_threshold: true,
+    },
+  ],
+  warnings: [],
+  data_as_of: BASE_MOCK_QUERY.data_as_of,
+  latency_ms: 3400,
+};
+
+/** Returned when a research query matches none of the examples above. */
+const SAMPLE_FIXTURE: QueryResponse = {
+  query_id: 'q_fixture_sample',
+  route: 'research',
+  answer:
+    'Sample result – real answers come from the AI service. This mock answer is shown because the query did not match any built-in example (murder, dowry death, cheating or house-breaking theft). Try one of the example queries to see a complete sample.',
+  citations: [],
+  similar_cases: [],
+  possible_sections: [],
+  warnings: [],
+  data_as_of: BASE_MOCK_QUERY.data_as_of,
+  latency_ms: 900,
+};
+
 export const MOCK_RESEARCH_FIXTURES: Record<MockFixtureKey, QueryResponse> = {
   murder: MURDER_FIXTURE,
   dowry: DOWRY_FIXTURE,
   cheating: CHEATING_FIXTURE,
+  theft: THEFT_FIXTURE,
+  sample: SAMPLE_FIXTURE,
 };
-
-/** Stored result for history item q_51c0d9 ("What is IPC 420?"). */
-export const BASE_MOCK_LOOKUP: QueryResponse = mockLookup as QueryResponse;

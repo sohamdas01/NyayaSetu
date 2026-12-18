@@ -5,6 +5,7 @@ import { AboutPage } from '@/pages/about/AboutPage';
 import { AuthPage } from '@/pages/auth/AuthPage';
 import { ProfilePage } from '@/pages/auth/ProfilePage';
 import { CaseDetailPage } from '@/pages/cases/CaseDetailPage';
+import { CitingCasesPage } from '@/pages/citing/CitingCasesPage';
 import { ComponentsShowcasePage } from '@/pages/dev/ComponentsShowcasePage';
 import { HistoryPage } from '@/pages/history/HistoryPage';
 import { HomePage } from '@/pages/home/HomePage';
@@ -34,6 +35,7 @@ export const App: React.FC = () => {
           <Route path="/sections" element={<SectionsSearchPage />} />
           <Route path="/sections/:id" element={<SectionDetailPage />} />
           <Route path="/cases/:id" element={<CaseDetailPage />} />
+          <Route path="/citing" element={<CitingCasesPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/history" element={<HistoryPage />} />
         </Route>
