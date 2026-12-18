@@ -62,7 +62,9 @@ _TOKEN = re.compile(
 _KINDS = ("LAW", "ART", "SEC", "NUM", "SEP", "OF", "DASH", "SOFT", "OTHER")
 
 # Another Act named right after a number: "5 of the Limitation Act", "27 Arms Act", "151 CPC".
-_OTHER_ACT_WORD = r"(?:Act|Rules|Regulations?|Ordinance|Code|Order)\b"
+_OTHER_ACT_WORD = (
+    r"(?:Act|Rules|Regulations?|Ordinance|Code|Order|Convention|Covenant|Treaty|Charter)\b"
+)
 _OTHER_ACT = re.compile(
     rf"""
     \s*,?\s*
@@ -70,7 +72,8 @@ _OTHER_ACT = re.compile(
         (?: (?!(?:under|read|was|were|is|are|for|by|with|which|that)\b) [\w&'()/-]+,?\s+ ){{1,9}}?
         {_OTHER_ACT_WORD}
       | (?-i:(?:[A-Z][\w&.]*\s+){{1,4}}?{_OTHER_ACT_WORD})
-      | (?:(?:of|the|under)\s+)*(?-i:CPC|C\.P\.C|NDPS|POCSO|PMLA|UAPA|MCOCA|TADA|POTA|NI|SC/ST)\b
+      | (?:(?:of|the|under)\s+)*
+        (?-i:CPC|C\.P\.C|DTAA|NDPS|POCSO|PMLA|UAPA|MCOCA|TADA|POTA|NI|SC/ST)\b
     )
     """,
     re.IGNORECASE | re.VERBOSE,
@@ -151,7 +154,9 @@ def _parse_run(tokens: list[_Token], i: int) -> _Run | None:
 
 def _law_after(tokens: list[_Token], run: _Run, has_law: bool) -> tuple[str | None, int]:
     """Return the law written after the run and the index of the token after that law."""
-    i = _skip(tokens, run.next, "OF", "DASH", "SOFT")
+    # No dash here: in headnotes it separates topics ("s.499 – Constitution of India – Art. 19"),
+    # and the law there comes before its numbers ("Penal Code, 1860 – s.302").
+    i = _skip(tokens, run.next, "OF", "SOFT")
     if i >= len(tokens) or tokens[i].kind != "LAW":
         return None, run.next
     gap = tokens[run.next : i]

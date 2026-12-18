@@ -67,6 +67,15 @@ MORE_FORMS = [
     ("Section 302 IPC and Section 25 of the Arms Act, 1959", ["IPC-302"]),
     ("Article 137 of the Limitation Act", []),
     ("Section 151 of the Code of Civil Procedure", []),
+    ("Article 6 of European Convention of Human Rights", []),
+    ("Article 7 of the DTAA", []),
+    # SCR headnotes: a dash separates topics, and the law comes first
+    ("Penal Code, 1860 – s.302 – Murder", ["IPC-302"]),
+    (
+        "Exception 9 to s.499 – Constitution of India – Articles 19(1)(a)",
+        ["Constitution-19(1)"],
+    ),
+    ("Article 21 and Article 14 of the International Covenant", ["Constitution-21"]),
     # numbers that are not sections
     ("under the IPC 34 years ago", []),
     ("fined Rs. 500 under the IPC", []),
