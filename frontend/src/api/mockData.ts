@@ -352,69 +352,42 @@ function mappedPair(old: SectionText, next: SectionText, note: string): SectionD
   ];
 }
 
-const THEFT_IN_DWELLING =
-  'Whoever commits theft in any building, tent or vessel, which building, tent or vessel is used as a human dwelling, or used for the custody of property, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.';
-const FORGERY_VALUABLE_SECURITY =
-  'Whoever forges a document which purports to be a valuable security or a will, or an authority to adopt a son, or which purports to give authority to any person to make or transfer any valuable security, or to receive the principal, interest or dividends thereon, or to receive or deliver any money, movable property, or valuable security, or any document purporting to be an acquittance or receipt acknowledging the payment of money, or an acquittance or receipt for the delivery of any movable property or valuable security, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.';
-const FORGERY_FOR_CHEATING =
-  'Whoever commits forgery, intending that the document or electronic record forged shall be used for the purpose of cheating, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.';
-const USING_FORGED_DOCUMENT =
-  'Whoever fraudulently or dishonestly uses as genuine any document or electronic record which he knows or has reason to believe to be a forged document or electronic record, shall be punished in the same manner as if he had forged such document or electronic record.';
-
+// Titles and text copied from data/sections/all_sections.jsonl (sub-sections: that
+// sub-section of the parent record only).
 export const MOCK_SECTIONS_CATALOG: SectionDetail[] = [
   ...BASE_SECTIONS,
   // Theft and house-breaking
   ...mappedPair(
-    { id: 'IPC-380', title: 'Theft in dwelling house, etc.', text: THEFT_IN_DWELLING },
-    {
-      id: 'BNS-305',
-      title: 'Theft in a dwelling house, or means of transportation or place of worship, etc.',
-      text: 'Whoever commits theft— (a) in any building, tent or vessel used as a human dwelling or used for the custody of property; or (b) of any means of transport used for the transport of goods or passengers; or (c) of any article or goods from any means of transport used for the transport of goods or passengers; or (d) of idol or icon in any place of worship; or (e) of any property of the Government or of a local authority, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.',
-    },
-    'Extended to transport, places of worship and Government property',
+    { id: "IPC-380", title: "Theft in dwelling house, etc", text: "Whoever commits theft in any building, tent or vessel, which building, tent or vessel is used as a human dwelling, or used for the custody of property, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine." },
+    { id: "BNS-305", title: "Theft in a dwelling house, or means of transportation or place of worship, etc", text: "Whoever commits theft— (a) in any building, tent or vessel used as a human dwelling or used for the custody of property; or (b) of any means of transport used for the transport of goods or passengers; or (c) of any article or goods from any means of transport used for the transport of goods or passengers; or (d) of idol or icon in any place of worship; or (e) of any property of the Government or of a local authority, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine." },
+    "Extended to transport, places of worship and Government property",
   ),
   ...mappedPair(
-    {
-      id: 'IPC-457',
-      title: 'Lurking house-trespass or house-breaking by night in order to commit offence punishable with imprisonment',
-      text: 'Whoever commits lurking house-trespass by night, or house-breaking by night, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to fourteen years.',
-    },
-    {
-      id: 'BNS-331(4)',
-      title: 'Lurking house-trespass or house-breaking after sunset and before sunrise to commit offence punishable with imprisonment',
-      text: 'Whoever commits lurking house-trespass after sunset and before sunrise or house-breaking after sunset and before sunrise, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to ten years.',
-    },
-    '"By night" now reads "after sunset and before sunrise"',
+    { id: "IPC-457", title: "Lurking house-trespass or house-breaking by night in order to commit offence punishable with imprisonment", text: "Whoever commits lurking house-trespass by night, or house-breaking by night in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to fourteen years." },
+    { id: "BNS-331(4)", title: "Punishment for house-trespass or house-breaking", text: "Whoever commits lurking house-trespass or house-breaking after sunset and before sunrise, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to fourteen years." },
+    "\"By night\" now reads \"after sunset and before sunrise\"",
   ),
   // Forgery
   ...mappedPair(
-    { id: 'IPC-467', title: 'Forgery of valuable security, will, etc.', text: FORGERY_VALUABLE_SECURITY },
-    { id: 'BNS-338', title: 'Forgery of valuable security, will, etc.', text: FORGERY_VALUABLE_SECURITY },
-    'Same offence; renumbered as BNS 338',
+    { id: "IPC-467", title: "Forgery of valuable security, will, etc", text: "Whoever forges a document which purports to be a valuable security or a will, or an authority to adopt a son, or which purports to give authority to any person to make or transfer any valuable security, or to receive the principal, interest or dividends thereon, or to receive or deliver any money, movable property, or valuable security, or any document purporting to be an acquittance or receipt acknowledging the payment of money, or an acquittance or receipt for the delivery of any movable property or valuable security, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine." },
+    { id: "BNS-338", title: "Forgery of valuable security, will, etc", text: "Whoever forges a document which purports to be a valuable security or a will, or an authority to adopt a son, or which purports to give authority to any person to make or transfer any valuable security, or to receive the principal, interest or dividends thereon, or to receive or deliver any money, movable property, or valuable security, or any document purporting to be an acquittance or receipt acknowledging the payment of money, or an acquittance or receipt for the delivery of any movable property or valuable security, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine." },
+    "Same offence; renumbered as BNS 338",
   ),
   ...mappedPair(
-    { id: 'IPC-468', title: 'Forgery for purpose of cheating', text: FORGERY_FOR_CHEATING },
-    { id: 'BNS-336(3)', title: 'Forgery for purpose of cheating', text: FORGERY_FOR_CHEATING },
-    'Same offence; now BNS 336(3)',
+    { id: "IPC-468", title: "Forgery for purpose of cheating", text: "Whoever commits forgery, intending that the document forged shall be used for the purpose of cheating, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine." },
+    { id: "BNS-336(3)", title: "Forgery", text: "Whoever commits forgery, intending that the document or electronic record forged shall be used for the purpose of cheating, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine." },
+    "Same offence; now BNS 336(3)",
   ),
   ...mappedPair(
-    { id: 'IPC-471', title: 'Using as genuine a forged document or electronic record', text: USING_FORGED_DOCUMENT },
-    { id: 'BNS-340(2)', title: 'Using as genuine a forged document or electronic record', text: USING_FORGED_DOCUMENT },
-    'Same offence; now BNS 340(2)',
+    { id: "IPC-471", title: "Using as genuine a forged document", text: "Whoever fraudulently or dishonestly uses as genuine any document which he knows or has reason to believe to be a forged document, shall be punished in the same manner as if he had forged such document." },
+    { id: "BNS-340(2)", title: "Forged document or electronic record and using it as genuine", text: "Whoever fraudulently or dishonestly uses as genuine any document or electronic record which he knows or has reason to believe to be a forged document or electronic record, shall be punished in the same manner as if he had forged such document or electronic record." },
+    "Same offence; now BNS 340(2)",
   ),
-  // Anticipatory bail (extracts of sub-section 1)
+  // Anticipatory bail
   ...mappedPair(
-    {
-      id: 'CrPC-438',
-      title: 'Direction for grant of bail to person apprehending arrest',
-      text: '(1) Where any person has reason to believe that he may be arrested on accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section that in the event of such arrest he shall be released on bail … (extract)',
-    },
-    {
-      id: 'BNSS-482',
-      title: 'Direction for grant of bail to person apprehending arrest',
-      text: '(1) Where any person has reason to believe that he may be arrested on an accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section that in the event of such arrest, he shall be released on bail. … (extract)',
-    },
-    'Anticipatory bail; now BNSS 482',
+    { id: "CrPC-438", title: "Direction for grant of bail to person apprehending arrest", text: "(1) When any person has reason to believe that he may be arrested on an accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section ; and that Court may, if it thinks fit, direct that in the event of such arrest, he shall be released on bail. (2) When the High Court or the Court of Session makes a direction under sub-section (1), it may include such conditions in such directions in the light of the facts of the particular case, as it may think fit, including- (i) a condition that the person shall make himself available for interrogation by a police officer as and when required; (ii) a condition that the person shall not, directly or indirectly, make any inducement, threat or promise to any person acquainted with the facts of the case so as to dissuade him from disclosing such facts to the Court or to any police officer; (iii) a condition that the person shall not leave India without the previous permission of the Court ; (iv) such other condition as may be imposed under sub-section (3) of section 437, as if the bail were granted under that section. (3) If such person is thereafter arrested without warrant by an officer in charge of a police station on such accusation, and is prepared either at the time of arrest or at any time while in the custody of such officer to give bail, be shall be released on bail; and if a Magistrate taking cognizance of such offence decides that a warrant should issue in the first instance against that person, he shall issue a bailable warrant in conformity with the direction of the Court under sub-section (1)." },
+    { id: "BNSS-482", title: "Direction for grant of bail to person apprehending arrest", text: "(1) When any person has reason to believe that he may be arrested on an accusation of having committed a non-bailable offence, he may apply to the High Court or the Court of Session for a direction under this section; and that Court may, if it thinks fit, direct that in the event of such arrest, he shall be released on bail. (2) When the High Court or the Court of Session makes a direction under sub-section (1), it may include such conditions in such directions in the light of the facts of the particular case, as it may think fit, including— (i) a condition that the person shall make himself available for interrogation by a police officer as and when required; (ii) a condition that the person shall not, directly or indirectly, make any inducement, threat or promise to any person acquainted with the facts of the case so as to dissuade him from disclosing such facts to the Court or to any police officer; (iii) a condition that the person shall not leave India without the previous permission of the Court; (iv) such other condition as may be imposed under sub-section (3) of section 480, as if the bail were granted under that section. (3) If such person is thereafter arrested without warrant by an officer in charge of a police station on such accusation, and is prepared either at the time of arrest or at any time while in the custody of such officer to give bail, he shall be released on bail; and if a Magistrate taking cognizance of such offence decides that a warrant should be issued in the first instance against that person, he shall issue a bailable warrant in conformity with the direction of the Court under sub-section (1). (4) Nothing in this section shall apply to any case involving the arrest of any person on accusation of having committed an offence under section 65 and sub-section (2) of section 70 of the Bharatiya Nyaya Sanhita, 2023." },
+    "Anticipatory bail; now BNSS 482",
   ),
 ];
 
@@ -624,18 +597,29 @@ function caseRef(caseId: string, score: number, snippet: string): SimilarCase {
   };
 }
 
-/** Replace contract-mock case titles with the catalog's sample titles. */
+const SECTION_TITLES = new Map(MOCK_SECTIONS_CATALOG.map((s) => [s.section_id, s.title]));
+
+/**
+ * Use the catalog's titles in an answer: sample titles for cases, and the section page's
+ * title for sections (a possible section takes the title of its IPC section).
+ */
 function withCatalogTitles(q: QueryResponse): QueryResponse {
   return {
     ...q,
-    citations: q.citations.map((c) =>
-      c.type === 'case' && MOCK_CASES_CATALOG[c.id]
-        ? { ...c, title: MOCK_CASES_CATALOG[c.id].title }
-        : c,
-    ),
+    citations: q.citations.map((c) => {
+      if (c.type === 'case' && MOCK_CASES_CATALOG[c.id]) {
+        return { ...c, title: MOCK_CASES_CATALOG[c.id].title };
+      }
+      const sectionTitle = c.type === 'section' ? SECTION_TITLES.get(c.id) : undefined;
+      return sectionTitle ? { ...c, title: sectionTitle } : c;
+    }),
     similar_cases: q.similar_cases.map((s) =>
       MOCK_CASES_CATALOG[s.case_id] ? { ...s, title: MOCK_CASES_CATALOG[s.case_id].title } : s,
     ),
+    possible_sections: q.possible_sections.map((p) => {
+      const title = SECTION_TITLES.get(p.ipc) ?? (p.bns ? SECTION_TITLES.get(p.bns) : undefined);
+      return title ? { ...p, title } : p;
+    }),
   };
 }
 
@@ -692,7 +676,7 @@ const CHEATING_FIXTURE: QueryResponse = {
       title: 'Cheating and dishonestly inducing delivery of property',
       verified: true,
     },
-    { ref: 'S2', type: 'section', id: 'BNS-336(3)', title: 'Forgery for purpose of cheating', verified: true },
+    { ref: 'S2', type: 'section', id: 'BNS-336(3)', title: 'Forgery', verified: true },
     { ref: 'C1', type: 'case', id: 'SC-2023-1920', title: MOCK_CASES_CATALOG['SC-2023-1920'].title, verified: true },
     { ref: 'C2', type: 'case', id: 'SC-2025-0319', title: MOCK_CASES_CATALOG['SC-2025-0319'].title, verified: true },
   ],
@@ -713,11 +697,11 @@ const CHEATING_FIXTURE: QueryResponse = {
     {
       ipc: 'IPC-471',
       bns: 'BNS-340(2)',
-      title: 'Using as genuine a forged document or electronic record',
+      title: 'Using as genuine a forged document',
       score: 0.72,
       above_threshold: true,
     },
-    { ipc: 'IPC-467', bns: 'BNS-338', title: 'Forgery of valuable security, will, etc.', score: 0.46, above_threshold: false },
+    { ipc: 'IPC-467', bns: 'BNS-338', title: 'Forgery of valuable security, will, etc', score: 0.46, above_threshold: false },
     {
       ipc: 'IPC-34',
       bns: 'BNS-3(5)',
@@ -742,14 +726,14 @@ const THEFT_FIXTURE: QueryResponse = {
       ref: 'S1',
       type: 'section',
       id: 'BNS-305',
-      title: 'Theft in a dwelling house, or means of transportation or place of worship, etc.',
+      title: 'Theft in a dwelling house, or means of transportation or place of worship, etc',
       verified: true,
     },
     {
       ref: 'S2',
       type: 'section',
       id: 'BNS-331(4)',
-      title: 'Lurking house-trespass or house-breaking after sunset and before sunrise to commit offence punishable with imprisonment',
+      title: 'Punishment for house-trespass or house-breaking',
       verified: true,
     },
     { ref: 'C1', type: 'case', id: 'SC-2024-1187', title: MOCK_CASES_CATALOG['SC-2024-1187'].title, verified: true },
@@ -760,11 +744,11 @@ const THEFT_FIXTURE: QueryResponse = {
     caseRef('SC-2022-0941', 0.73, 'Articles stolen from a dwelling house were recovered from the appellant a week later. Whether the entry was at night...'),
   ],
   possible_sections: [
-    { ipc: 'IPC-380', bns: 'BNS-305', title: 'Theft in dwelling house, etc.', score: 0.9, above_threshold: true },
+    { ipc: 'IPC-380', bns: 'BNS-305', title: 'Theft in dwelling house, etc', score: 0.9, above_threshold: true },
     {
       ipc: 'IPC-457',
       bns: 'BNS-331(4)',
-      title: 'House-breaking by night in order to commit offence punishable with imprisonment',
+      title: 'Lurking house-trespass or house-breaking by night in order to commit offence punishable with imprisonment',
       score: 0.82,
       above_threshold: true,
     },
@@ -790,8 +774,8 @@ const SAMPLE_FIXTURE: QueryResponse = {
 
 export const MOCK_RESEARCH_FIXTURES: Record<MockFixtureKey, QueryResponse> = {
   murder: MURDER_FIXTURE,
-  dowry: DOWRY_FIXTURE,
-  cheating: CHEATING_FIXTURE,
-  theft: THEFT_FIXTURE,
+  dowry: withCatalogTitles(DOWRY_FIXTURE),
+  cheating: withCatalogTitles(CHEATING_FIXTURE),
+  theft: withCatalogTitles(THEFT_FIXTURE),
   sample: SAMPLE_FIXTURE,
 };
